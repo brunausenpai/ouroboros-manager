@@ -151,7 +151,7 @@ def download_single_game_all(game, slots, custom_query="", force=False):
 
     if lb:
         cands = lb.get("candidates", {})
-        for slot in ("BG", "LGO", "COV", "COV2", "LAB", "ICO"):
+        for slot in ("BG", "LGO", "COV", "COV2", "LAB", "ICO", "SCR", "SCR2"):
             if slot not in slots:
                 continue
             if not force and slot in game["art"]:
@@ -476,7 +476,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/batch/download":
             if not STATE.task["running"]:
-                slots = body.get("slots") or ["BG", "LGO", "COV", "COV2", "LAB", "ICO", "MANUAL"]
+                slots = body.get("slots") or ["BG", "LGO", "COV", "COV2", "LAB", "ICO", "SCR", "SCR2", "MANUAL"]
                 force = bool(body.get("force", False))
                 threading.Thread(target=run_batch_download_thread, args=(slots, force), daemon=True).start()
             self._send_json({"ok": True})
@@ -488,7 +488,7 @@ class Handler(BaseHTTPRequestHandler):
             if not g:
                 self._send_json({"ok": False, "error": "Jogo não encontrado."}, 404)
                 return
-            slots = body.get("slots") or ["BG", "LGO", "COV", "COV2", "LAB", "ICO", "MANUAL"]
+            slots = body.get("slots") or ["BG", "LGO", "COV", "COV2", "LAB", "ICO", "SCR", "SCR2", "MANUAL"]
             res = download_single_game_all(g, slots, custom_query=body.get("query", ""), force=bool(body.get("force", True)))
             STATE.rescan()
             self._send_json({"ok": True, "result": res, "game": STATE.find_game(gid)})

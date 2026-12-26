@@ -317,6 +317,10 @@ def search_launchbox_game(db_path: str, query: str) -> dict:
 
     # BG fallback order: Fanart - Background -> Screenshot - Game Title -> Screenshot - Gameplay
     by_slot["BG"] = by_slot["BG"] + bg_title + bg_gameplay
+    # OPL / Ouroboros Screenshots (SCR = Gameplay/Title #1, SCR2 = Gameplay/Title #2)
+    scr_all = bg_gameplay + bg_title
+    by_slot["SCR"] = scr_all
+    by_slot["SCR2"] = (scr_all[1:] + scr_all[:1]) if len(scr_all) > 1 else scr_all
 
     return {
         "db_id": db_id,

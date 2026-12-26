@@ -35,13 +35,14 @@
 
 - **USB Drive Detection & PS2 Formatter:** Automatically detects connected USB drives, shows OPL status and game counts, warns if a USB drive is formatted as NTFS, and lets you safely format removable USB drives to **exFAT** or **FAT32** while creating all OPL/Ouroboros folders (`DVD`, `CD`, `ART`, `CFG`, `VMC`, `THM`, `CHT`, `APPS`, `POPS`). Internal/system drives (like `C:\`) are protected from formatting.
 - **ISO & ZSO Game ID Scanner:** Reads exact PS2 Game IDs (`SLUS`, `SLES`, `SLPM`, `SLPS`, `SCUS`, `SCES`, etc.) directly from both `.iso` and `.zso` images.
-- **LaunchBox GamesDB Artwork (7 Media Slots):**
+- **LaunchBox GamesDB Artwork (9 Media Slots):**
   - `BG` (Background — with automatic fallback to *Screenshot - Game Title* and *Screenshot - Gameplay* when no fanart exists)
   - `LGO` (Clear Logo)
   - `COV` (Front Box Art)
   - `COV2` (Back Box Art)
   - `LAB` (Spine / Label)
   - `ICO` (Disc Art)
+  - `SCR` & `SCR2` (Game Screenshots 1 & 2)
   - `MANUAL` (PS2-compatible PDF Manual)
 - **3-Source PDF Manual Engine + PS2 Auto-Conversion:**
   1. **VideoGameManual.com** (indexed locally)
@@ -95,6 +96,8 @@ All downloaded and imported files are automatically converted, resized (`PS2 Opt
 | Back Cover | `{GAME_ID}_COV2.png` | PNG |
 | Spine / Label | `{GAME_ID}_LAB.png` | PNG |
 | Disc Art | `{GAME_ID}_ICO.png` | PNG with transparency |
+| Screenshot 1 | `{GAME_ID}_SCR.jpg` | JPEG (`320×240` PS2 / `640×480` HD) |
+| Screenshot 2 | `{GAME_ID}_SCR2.jpg` | JPEG (`320×240` PS2 / `640×480` HD) |
 | PDF Manual | `{GAME_ID}_MANUAL.pdf` | Baseline JPEG (`DCTDecode`) PDF |
 
 ---

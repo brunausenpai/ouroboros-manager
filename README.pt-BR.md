@@ -35,13 +35,14 @@ O **Ouroboros Manager** é um aplicativo nativo de Windows criado para gerenciar
 
 - **Detecção de Pendrive USB & Formatador para PS2:** Detecta automaticamente pendrives e HDs USB conectados, mostra o status das pastas OPL e quantidade de jogos, avisa quando o pendrive está em NTFS e permite formatar pendrives removíveis para **exFAT** ou **FAT32** criando automaticamente todas as pastas OPL/Ouroboros (`DVD`, `CD`, `ART`, `CFG`, `VMC`, `THM`, `CHT`, `APPS`, `POPS`). Unidades internas/do sistema (como `C:\`) ficam bloqueadas contra formatação.
 - **Leitor de Game ID em ISO e ZSO:** Extrai o Game ID exato de PS2 (`SLUS`, `SLES`, `SLPM`, `SLPS`, `SCUS`, `SCES`, etc.) direto dos arquivos `.iso` e `.zso`.
-- **Artes do LaunchBox GamesDB (7 Slots Completos):**
+- **Artes do LaunchBox GamesDB (9 Slots Completos):**
   - `BG` (Fundo — com fallback automático para *Screenshot - Game Title* e *Screenshot - Gameplay* quando não há fanart)
   - `LGO` (Clear Logo)
   - `COV` (Capa Frente)
   - `COV2` (Capa Verso)
   - `LAB` (Lombada / Spine)
   - `ICO` (Arte do Disco)
+  - `SCR` & `SCR2` (Screenshots 1 e 2 do jogo)
   - `MANUAL` (Manual PDF compatível com PS2)
 - **Busca de Manuais PDF em 3 Fontes + Conversão Automática para PS2:**
   1. **VideoGameManual.com** (indexado localmente)
@@ -95,6 +96,8 @@ Todos os arquivos baixados ou importados manualmente são convertidos, redimensi
 | Capa Verso | `{GAME_ID}_COV2.png` | PNG |
 | Lombada (Spine) | `{GAME_ID}_LAB.png` | PNG |
 | Arte do Disco | `{GAME_ID}_ICO.png` | PNG com transparência |
+| Screenshot 1 | `{GAME_ID}_SCR.jpg` | JPEG (`320×240` PS2 / `640×480` HD) |
+| Screenshot 2 | `{GAME_ID}_SCR2.jpg` | JPEG (`320×240` PS2 / `640×480` HD) |
 | Manual PDF | `{GAME_ID}_MANUAL.pdf` | PDF JPEG baseline (`DCTDecode`) |
 
 ---

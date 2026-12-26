@@ -12,6 +12,8 @@ ART_SLOTS = {
     "COV2": ["png", "jpg", "jpeg"],
     "LAB":  ["png", "jpg", "jpeg"],
     "ICO":  ["png", "jpg", "jpeg"],
+    "SCR":  ["png", "jpg", "jpeg"],
+    "SCR2": ["png", "jpg", "jpeg"],
     "MANUAL": ["pdf"],
 }
 

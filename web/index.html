@@ -511,7 +511,7 @@ const I18N = {
     pickTitle: "Escolher {slot}", pickPh: "Digite outro nome (autocomplete PS2)...",
     dbReady: "Banco pronto: {g} jogos PS2 · {m} manuais PDF",
     dbNotReady: "Banco não indexado — clique em Ferramentas → Atualizar Banco",
-    slots: { BG: "Fundo (BG)", LGO: "Clear Logo", COV: "Capa Frente", COV2: "Capa Verso", LAB: "Lombada (Spine)", ICO: "Arte do Disco", MANUAL: "Manual PDF" },
+    slots: { BG: "Fundo (BG)", LGO: "Clear Logo", COV: "Capa Frente", COV2: "Capa Verso", LAB: "Lombada (Spine)", ICO: "Arte do Disco", SCR: "Screenshot 1 (SCR)", SCR2: "Screenshot 2 (SCR2)", MANUAL: "Manual PDF" },
     noGamesH2: "Nenhum jogo encontrado", noGamesP: "Coloque seus jogos <code>.iso</code> ou <code>.zso</code> em <b>DVD/</b> ou <b>CD/</b> dentro da pasta selecionada.",
   },
   en: {
@@ -546,7 +546,7 @@ const I18N = {
     pickTitle: "Choose {slot}", pickPh: "Type another name (PS2 autocomplete)...",
     dbReady: "Database ready: {g} PS2 games · {m} PDF manuals",
     dbNotReady: "Database not indexed — open Tools → Update Database",
-    slots: { BG: "Background (BG)", LGO: "Clear Logo", COV: "Front Cover", COV2: "Back Cover", LAB: "Spine (Label)", ICO: "Disc Art", MANUAL: "PDF Manual" },
+    slots: { BG: "Background (BG)", LGO: "Clear Logo", COV: "Front Cover", COV2: "Back Cover", LAB: "Spine (Label)", ICO: "Disc Art", SCR: "Screenshot 1 (SCR)", SCR2: "Screenshot 2 (SCR2)", MANUAL: "PDF Manual" },
     noGamesH2: "No games found", noGamesP: "Place your <code>.iso</code> or <code>.zso</code> games inside <b>DVD/</b> or <b>CD/</b> in the selected folder.",
   },
 };
@@ -608,6 +608,8 @@ const SLOTS = [
   { key: "COV2",   },
   { key: "LAB",    },
   { key: "ICO",    },
+  { key: "SCR",    isBg: true },
+  { key: "SCR2",   isBg: true },
   { key: "MANUAL", isPdf: true },
 ];
 
@@ -880,7 +882,7 @@ function renderList() {
           <div class="gr-title">${esc(g.title)}</div>
           <div class="gr-id">${esc(g.game_id)} · ${g.format}</div>
         </div>
-        <span class="gr-badge ${full}">${cnt}/7</span>
+        <span class="gr-badge ${full}">${cnt}/${SLOTS.length}</span>
       </div>`;
   }).join("");
 }

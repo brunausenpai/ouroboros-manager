@@ -17,6 +17,8 @@ PROFILES = {
         "COV":  ((256, 360), False, ".png"),
         "COV2": ((256, 360), False, ".png"),
         "LAB":  ((48,  360), False, ".png"),
+        "SCR":  ((320, 240), True,  ".jpg"),
+        "SCR2": ((320, 240), True,  ".jpg"),
     },
     "hd": {
         "BG":   ((1280, 720), True,  ".jpg"),
@@ -25,6 +27,8 @@ PROFILES = {
         "COV":  ((512,  720), False, ".png"),
         "COV2": ((512,  720), False, ".png"),
         "LAB":  ((96,   720), False, ".png"),
+        "SCR":  ((640,  480), True,  ".jpg"),
+        "SCR2": ((640,  480), True,  ".jpg"),
     },
 }
 
