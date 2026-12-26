@@ -20,12 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/brunausenpai/ouroboros-manager/releases/download/v1.0.0/Ouroboros_Manager_Showcase_PT.mp4">
-    <img src="docs/preview-pt.gif" alt="Vídeo Demonstrativo Ouroboros Manager (Português)" width="820" />
-  </a><br />
-  <a href="https://github.com/brunausenpai/ouroboros-manager/releases/download/v1.0.0/Ouroboros_Manager_Showcase_PT.mp4"><strong>▶ Assistir Vídeo Demonstrativo Completo 1080p com Áudio (Português · MP4)</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/brunausenpai/ouroboros-manager/releases/download/v1.0.0/Ouroboros_Manager_Showcase_EN.mp4">🇺🇸 English (MP4)</a>
+  <img src="docs/preview-pt.gif" alt="Demonstração Ouroboros Manager (Português)" width="820" />
 </p>
 
 ---
