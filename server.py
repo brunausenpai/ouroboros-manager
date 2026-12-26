@@ -18,6 +18,7 @@ from core.downloader import (
     download_art_image,
     download_manual_pdf,
     http_get_bytes,
+    normalize_art_dir_to_png,
     read_opl_cfg,
     remove_existing_slot_files,
     save_art_image_bytes,
@@ -74,7 +75,11 @@ class AppState:
 
     def rescan(self):
         rd = self.settings.get("root_dir", "")
-        self.games = scan_ps2_folder(rd) if (rd and os.path.isdir(rd)) else []
+        if rd and os.path.isdir(rd):
+            normalize_art_dir_to_png(os.path.join(rd, "ART"))
+            self.games = scan_ps2_folder(rd)
+        else:
+            self.games = []
         return self.games
 
     def set_task(self, running, kind="", pct=0, message="", log_line=None):

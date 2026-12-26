@@ -43,6 +43,41 @@ def http_get_bytes(url: str, timeout: int = 45) -> bytes:
         return r.read()
 
 
+NON_PNG_ART_RE = re.compile(r"^(.+?)_(BG|LGO|COV|COV2|LAB|ICO|SCR|SCR2)\.(jpg|jpeg|webp|bmp)$", re.IGNORECASE)
+
+
+def normalize_art_dir_to_png(art_dir: str) -> dict:
+    """Automatically detect non-PNG artworks in ART/ and convert them to PNG (removing conflicting JPGs)."""
+    converted = 0
+    removed_dups = 0
+    if not art_dir or not os.path.isdir(art_dir):
+        return {"converted": 0, "removed_dups": 0}
+    try:
+        entries = list(os.listdir(art_dir))
+    except Exception:
+        return {"converted": 0, "removed_dups": 0}
+    for fn in entries:
+        m = NON_PNG_ART_RE.match(fn)
+        if not m:
+            continue
+        gid, slot = m.group(1), m.group(2).upper()
+        src = os.path.join(art_dir, fn)
+        dst = os.path.join(art_dir, f"{gid}_{slot}.png")
+        try:
+            if os.path.isfile(dst) and os.path.getsize(dst) > 100:
+                os.remove(src)
+                removed_dups += 1
+            else:
+                with Image.open(src) as im:
+                    out_im = im.convert("RGB") if slot in ("BG", "SCR", "SCR2") else im.convert("RGBA")
+                    out_im.save(dst, "PNG", optimize=True)
+                os.remove(src)
+                converted += 1
+        except Exception:
+            continue
+    return {"converted": converted, "removed_dups": removed_dups}
+
+
 def remove_existing_slot_files(art_dir: str, game_id: str, slot: str):
     if not os.path.isdir(art_dir):
         return
