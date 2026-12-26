@@ -5,7 +5,7 @@
 <h1 align="center">Ouroboros Manager</h1>
 
 <p align="center">
-  <strong>Native Windows media, PDF manual &amp; USB/OPL manager for PlayStation 2 (OPL &amp; Ouroboros 2.0)</strong>
+  <strong>Official Windows companion app built for <a href="#overview">Ouroboros Loader</a> (PlayStation 2) — HD artwork, PS2-native PDF manuals &amp; USB/OPL setup</strong>
 </p>
 
 <p align="center">
@@ -23,7 +23,10 @@
 
 ## Overview
 
-**Ouroboros Manager** is a modern, simplified desktop companion app for PlayStation 2 **OPL** and **Ouroboros 2.0** libraries. It automatically scans your PS2 `.iso` and `.zso` (LZ4-compressed) games, downloads high-quality artwork from **LaunchBox GamesDB**, fetches official PDF game manuals across **3 sources** (with automatic conversion to PS2-native baseline JPEG PDFs), and prepares or formats USB flash drives with the complete OPL folder structure in one click.
+> [!IMPORTANT]
+> **Built for Ouroboros Loader (PS2):** This application is specifically designed to be used with **Ouroboros Loader** on PlayStation 2 — including its 3D keep-case cover art (`COV`, `COV2`, `LAB`, `ICO`), full-screen backgrounds (`BG`), clear logos (`LGO`), screenshots (`SCR`, `SCR2`), and native PS2 PDF manual reader (`_MANUAL.pdf`). It also remains compatible with standard Open PS2 Loader (OPL) folder layouts.
+
+**Ouroboros Manager** is a modern, simplified desktop companion app for PlayStation 2 **Ouroboros Loader** libraries. It automatically scans your PS2 `.iso` and `.zso` (LZ4-compressed) games, downloads high-quality artwork from **LaunchBox GamesDB**, fetches official PDF game manuals across **3 sources** (with automatic conversion to PS2-native baseline JPEG PDFs), and prepares or formats USB flash drives with the complete folder structure in one click.
 
 <p align="center">
   <img src="docs/screenshots/library-en.png" alt="Ouroboros Manager Library" width="880" />

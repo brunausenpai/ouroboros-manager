@@ -5,7 +5,7 @@
 <h1 align="center">Ouroboros Manager</h1>
 
 <p align="center">
-  <strong>Gerenciador nativo de Windows para artes em HD, manuais PDF e pendrive OPL/Ouroboros no PlayStation 2</strong>
+  <strong>Aplicativo nativo de Windows feito para ser usado com o <a href="#visão-geral">Ouroboros Loader</a> (PlayStation 2) — artes em HD, manuais PDF nativos do PS2 e pendrive OPL</strong>
 </p>
 
 <p align="center">
@@ -23,7 +23,10 @@
 
 ## Visão Geral
 
-O **Ouroboros Manager** é um aplicativo nativo de Windows criado para gerenciar bibliotecas de jogos de PlayStation 2 no **OPL** e no **Ouroboros 2.0**. Ele lê automaticamente seus jogos `.iso` e `.zso` (comprimidos em LZ4), baixa todas as artes em alta qualidade do **LaunchBox GamesDB**, busca manuais oficiais em PDF em **3 fontes** (com conversão automática para PDF JPEG nativo do PS2) e formata/configura pendrives USB com toda a estrutura de pastas do OPL em 1 clique.
+> [!IMPORTANT]
+> **Feito para o Ouroboros Loader (PS2):** Este aplicativo foi desenvolvido especificamente para ser usado em conjunto com o **Ouroboros Loader** no PlayStation 2 — incluindo todas as artes da caixa 3D (`COV`, `COV2`, `LAB`, `ICO`), fundos em tela cheia (`BG`), clear logos (`LGO`), screenshots (`SCR`, `SCR2`) e manuais convertidos para o leitor nativo de PDF do Ouroboros (`_MANUAL.pdf`). Também mantém compatibilidade com a estrutura padrão de pastas do Open PS2 Loader (OPL).
+
+O **Ouroboros Manager** é um aplicativo nativo de Windows criado para gerenciar bibliotecas de jogos de PlayStation 2 no **Ouroboros Loader**. Ele lê automaticamente seus jogos `.iso` e `.zso` (comprimidos em LZ4), baixa todas as artes em alta qualidade do **LaunchBox GamesDB**, busca manuais oficiais em PDF em **3 fontes** (com conversão automática para PDF JPEG nativo do PS2) e formata/configura pendrives USB com toda a estrutura de pastas em 1 clique.
 
 <p align="center">
   <img src="docs/screenshots/library-pt.png" alt="Biblioteca Ouroboros Manager" width="880" />
