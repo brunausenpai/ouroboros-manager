@@ -19,6 +19,15 @@
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/brunausenpai/ouroboros-manager/releases/download/v1.0.0/Ouroboros_Manager_Showcase_EN.mp4">
+    <img src="docs/preview-en.gif" alt="Ouroboros Manager Showcase Video (English)" width="820" />
+  </a><br />
+  <a href="https://github.com/brunausenpai/ouroboros-manager/releases/download/v1.0.0/Ouroboros_Manager_Showcase_EN.mp4"><strong>▶ Watch Full 1080p Showcase Video with Audio (English · MP4)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/brunausenpai/ouroboros-manager/releases/download/v1.0.0/Ouroboros_Manager_Showcase_PT.mp4">🇧🇷 Português (MP4)</a>
+</p>
+
 ---
 
 ## Overview
