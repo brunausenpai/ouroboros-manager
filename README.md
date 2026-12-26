@@ -124,6 +124,9 @@ Ouroboros Manager was built using and relies on the following amazing open-sourc
 - **[Internet Archive (archive.org)](https://archive.org/)** — Community preservation archive used as an additional fallback for rare PS2 manuals.
 - **[Open PS2 Loader (OPL)](https://github.com/ps2homebrew/Open-PS2-Loader)** & **[Ouroboros Loader](https://github.com/brunausenpai/ouroboros-loader)** — PlayStation 2 game loader ecosystem, folder specification, and `ART/` + `CFG/` standards.
 
+> [!NOTE]
+> **AI-Assisted Development:** Artificial Intelligence (AI) tools were used to assist in the design, development, documentation, and testing of this project.
+
 ---
 
 ## License

@@ -124,6 +124,9 @@ O Ouroboros Manager foi construído utilizando e se integrando aos seguintes pro
 - **[Internet Archive (archive.org)](https://archive.org/)** — Acervo comunitário de preservação digital usado como fallback para manuais raros de PS2.
 - **[Open PS2 Loader (OPL)](https://github.com/ps2homebrew/Open-PS2-Loader)** & **[Ouroboros Loader](https://github.com/brunausenpai/ouroboros-loader)** — Ecossistema de loader para PlayStation 2 e padrões de pastas `ART/` + `CFG/`.
 
+> [!NOTE]
+> **Desenvolvimento Assistido por IA:** Inteligência Artificial (IA) foi utilizada como ferramenta de apoio na criação, desenvolvimento, documentação e testes deste projeto.
+
 ---
 
 ## Licença
