@@ -5,7 +5,7 @@
 <h1 align="center">Ouroboros Manager</h1>
 
 <p align="center">
-  <strong>Aplicativo nativo de Windows feito para ser usado com o <a href="#visão-geral">Ouroboros Loader</a> (PlayStation 2) — artes em HD, manuais PDF nativos do PS2 e pendrive OPL</strong>
+  <strong>Aplicativo nativo de Windows feito para ser usado com o <a href="https://github.com/brunausenpai/ouroboros-loader">Ouroboros Loader</a> (PlayStation 2) — artes em HD, manuais PDF nativos do PS2 e pendrive OPL</strong>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 ## Visão Geral
 
 > [!IMPORTANT]
-> **Feito para o Ouroboros Loader (PS2):** Este aplicativo foi desenvolvido especificamente para ser usado em conjunto com o **Ouroboros Loader** no PlayStation 2 — incluindo todas as artes da caixa 3D (`COV`, `COV2`, `LAB`, `ICO`), fundos em tela cheia (`BG`), clear logos (`LGO`), screenshots (`SCR`, `SCR2`) e manuais convertidos para o leitor nativo de PDF do Ouroboros (`_MANUAL.pdf`). Também mantém compatibilidade com a estrutura padrão de pastas do Open PS2 Loader (OPL).
+> **Feito para o [Ouroboros Loader](https://github.com/brunausenpai/ouroboros-loader) (PS2):** Este aplicativo foi desenvolvido especificamente para ser usado em conjunto com o **[Ouroboros Loader](https://github.com/brunausenpai/ouroboros-loader)** no PlayStation 2 — incluindo todas as artes da caixa 3D (`COV`, `COV2`, `LAB`, `ICO`), fundos em tela cheia (`BG`), clear logos (`LGO`), screenshots (`SCR`, `SCR2`) e manuais convertidos para o leitor nativo de PDF do Ouroboros (`_MANUAL.pdf`). Também mantém compatibilidade com a estrutura padrão de pastas do Open PS2 Loader (OPL).
 
 O **Ouroboros Manager** é um aplicativo nativo de Windows criado para gerenciar bibliotecas de jogos de PlayStation 2 no **Ouroboros Loader**. Ele lê automaticamente seus jogos `.iso` e `.zso` (comprimidos em LZ4), baixa todas as artes em alta qualidade do **LaunchBox GamesDB**, busca manuais oficiais em PDF em **3 fontes** (com conversão automática para PDF JPEG nativo do PS2) e formata/configura pendrives USB com toda a estrutura de pastas em 1 clique.
 
@@ -122,7 +122,7 @@ O Ouroboros Manager foi construído utilizando e se integrando aos seguintes pro
 - **[VideoGameManual.com](https://www.videogamemanual.com/PS2/)** — Acervo principal da comunidade de manuais de PlayStation 2 em PDF.
 - **[GamesDatabase.org](https://www.gamesdatabase.org/)** — Fonte alternativa automática para manuais de PlayStation 2.
 - **[Internet Archive (archive.org)](https://archive.org/)** — Acervo comunitário de preservação digital usado como fallback para manuais raros de PS2.
-- **[Open PS2 Loader (OPL)](https://github.com/ps2homebrew/Open-PS2-Loader)** & **Ouroboros 2.0 PS2** — Ecossistema de loader para PlayStation 2 e padrões de pastas `ART/` + `CFG/`.
+- **[Open PS2 Loader (OPL)](https://github.com/ps2homebrew/Open-PS2-Loader)** & **[Ouroboros Loader](https://github.com/brunausenpai/ouroboros-loader)** — Ecossistema de loader para PlayStation 2 e padrões de pastas `ART/` + `CFG/`.
 
 ---
 

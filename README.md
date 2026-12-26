@@ -5,7 +5,7 @@
 <h1 align="center">Ouroboros Manager</h1>
 
 <p align="center">
-  <strong>Official Windows companion app built for <a href="#overview">Ouroboros Loader</a> (PlayStation 2) — HD artwork, PS2-native PDF manuals &amp; USB/OPL setup</strong>
+  <strong>Official Windows companion app built for <a href="https://github.com/brunausenpai/ouroboros-loader">Ouroboros Loader</a> (PlayStation 2) — HD artwork, PS2-native PDF manuals &amp; USB/OPL setup</strong>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 ## Overview
 
 > [!IMPORTANT]
-> **Built for Ouroboros Loader (PS2):** This application is specifically designed to be used with **Ouroboros Loader** on PlayStation 2 — including its 3D keep-case cover art (`COV`, `COV2`, `LAB`, `ICO`), full-screen backgrounds (`BG`), clear logos (`LGO`), screenshots (`SCR`, `SCR2`), and native PS2 PDF manual reader (`_MANUAL.pdf`). It also remains compatible with standard Open PS2 Loader (OPL) folder layouts.
+> **Built for [Ouroboros Loader](https://github.com/brunausenpai/ouroboros-loader) (PS2):** This application is specifically designed to be used with **[Ouroboros Loader](https://github.com/brunausenpai/ouroboros-loader)** on PlayStation 2 — including its 3D keep-case cover art (`COV`, `COV2`, `LAB`, `ICO`), full-screen backgrounds (`BG`), clear logos (`LGO`), screenshots (`SCR`, `SCR2`), and native PS2 PDF manual reader (`_MANUAL.pdf`). It also remains compatible with standard Open PS2 Loader (OPL) folder layouts.
 
 **Ouroboros Manager** is a modern, simplified desktop companion app for PlayStation 2 **Ouroboros Loader** libraries. It automatically scans your PS2 `.iso` and `.zso` (LZ4-compressed) games, downloads high-quality artwork from **LaunchBox GamesDB**, fetches official PDF game manuals across **3 sources** (with automatic conversion to PS2-native baseline JPEG PDFs), and prepares or formats USB flash drives with the complete folder structure in one click.
 
@@ -122,7 +122,7 @@ Ouroboros Manager was built using and relies on the following amazing open-sourc
 - **[VideoGameManual.com](https://www.videogamemanual.com/PS2/)** — Primary community archive of scanned PlayStation 2 PDF manuals.
 - **[GamesDatabase.org](https://www.gamesdatabase.org/)** — Secondary fallback source for PlayStation 2 manuals.
 - **[Internet Archive (archive.org)](https://archive.org/)** — Community preservation archive used as an additional fallback for rare PS2 manuals.
-- **[Open PS2 Loader (OPL)](https://github.com/ps2homebrew/Open-PS2-Loader)** & **Ouroboros 2.0 PS2** — PlayStation 2 game loader ecosystem, folder specification, and `ART/` + `CFG/` standards.
+- **[Open PS2 Loader (OPL)](https://github.com/ps2homebrew/Open-PS2-Loader)** & **[Ouroboros Loader](https://github.com/brunausenpai/ouroboros-loader)** — PlayStation 2 game loader ecosystem, folder specification, and `ART/` + `CFG/` standards.
 
 ---
 
