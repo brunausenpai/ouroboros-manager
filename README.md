@@ -97,14 +97,14 @@ All downloaded and imported files are automatically converted, resized (`PS2 Opt
 
 | Slot | Filename Pattern | Format |
 | :--- | :--- | :--- |
-| Background | `{GAME_ID}_BG.jpg` | JPEG (`640×480` PS2 / `1280×720` HD) |
+| Background | `{GAME_ID}_BG.png` | PNG (`640×480` PS2 / `1280×720` HD) |
 | Clear Logo | `{GAME_ID}_LGO.png` | PNG with transparency |
 | Front Cover | `{GAME_ID}_COV.png` | PNG |
 | Back Cover | `{GAME_ID}_COV2.png` | PNG |
 | Spine / Label | `{GAME_ID}_LAB.png` | PNG |
 | Disc Art | `{GAME_ID}_ICO.png` | PNG with transparency |
-| Screenshot 1 | `{GAME_ID}_SCR.jpg` | JPEG (`320×240` PS2 / `640×480` HD) |
-| Screenshot 2 | `{GAME_ID}_SCR2.jpg` | JPEG (`320×240` PS2 / `640×480` HD) |
+| Screenshot 1 | `{GAME_ID}_SCR.png` | PNG (`320×240` PS2 / `640×480` HD) |
+| Screenshot 2 | `{GAME_ID}_SCR2.png` | PNG (`320×240` PS2 / `640×480` HD) |
 | PDF Manual | `{GAME_ID}_MANUAL.pdf` | Baseline JPEG (`DCTDecode`) PDF |
 
 ---

@@ -97,14 +97,14 @@ Todos os arquivos baixados ou importados manualmente são convertidos, redimensi
 
 | Slot | Nome do Arquivo | Formato |
 | :--- | :--- | :--- |
-| Fundo (BG) | `{GAME_ID}_BG.jpg` | JPEG (`640×480` PS2 / `1280×720` HD) |
+| Fundo (BG) | `{GAME_ID}_BG.png` | PNG (`640×480` PS2 / `1280×720` HD) |
 | Clear Logo | `{GAME_ID}_LGO.png` | PNG com transparência |
 | Capa Frente | `{GAME_ID}_COV.png` | PNG |
 | Capa Verso | `{GAME_ID}_COV2.png` | PNG |
 | Lombada (Spine) | `{GAME_ID}_LAB.png` | PNG |
 | Arte do Disco | `{GAME_ID}_ICO.png` | PNG com transparência |
-| Screenshot 1 | `{GAME_ID}_SCR.jpg` | JPEG (`320×240` PS2 / `640×480` HD) |
-| Screenshot 2 | `{GAME_ID}_SCR2.jpg` | JPEG (`320×240` PS2 / `640×480` HD) |
+| Screenshot 1 | `{GAME_ID}_SCR.png` | PNG (`320×240` PS2 / `640×480` HD) |
+| Screenshot 2 | `{GAME_ID}_SCR2.png` | PNG (`320×240` PS2 / `640×480` HD) |
 | Manual PDF | `{GAME_ID}_MANUAL.pdf` | PDF JPEG baseline (`DCTDecode`) |
 
 ---

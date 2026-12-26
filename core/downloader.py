@@ -11,24 +11,24 @@ HDR = {
 
 PROFILES = {
     "ps2": {
-        "BG":   ((640, 480), True,  ".jpg"),
+        "BG":   ((640, 480), True,  ".png"),
         "LGO":  ((512, 256), False, ".png"),
         "ICO":  ((256, 256), False, ".png"),
         "COV":  ((256, 360), False, ".png"),
         "COV2": ((256, 360), False, ".png"),
         "LAB":  ((48,  360), False, ".png"),
-        "SCR":  ((320, 240), True,  ".jpg"),
-        "SCR2": ((320, 240), True,  ".jpg"),
+        "SCR":  ((320, 240), True,  ".png"),
+        "SCR2": ((320, 240), True,  ".png"),
     },
     "hd": {
-        "BG":   ((1280, 720), True,  ".jpg"),
+        "BG":   ((1280, 720), True,  ".png"),
         "LGO":  ((800,  400), False, ".png"),
         "ICO":  ((512,  512), False, ".png"),
         "COV":  ((512,  720), False, ".png"),
         "COV2": ((512,  720), False, ".png"),
         "LAB":  ((96,   720), False, ".png"),
-        "SCR":  ((640,  480), True,  ".jpg"),
-        "SCR2": ((640,  480), True,  ".jpg"),
+        "SCR":  ((640,  480), True,  ".png"),
+        "SCR2": ((640,  480), True,  ".png"),
     },
 }
 
@@ -71,11 +71,11 @@ def save_art_image_bytes(raw: bytes, art_dir: str, game_id: str, slot: str, prof
     if is_bg:
         im = im.convert("RGB")
         im = im.resize(max_size, Image.Resampling.LANCZOS)
-        im.save(out_path, "JPEG", quality=88)
+        im.save(out_path, "PNG", optimize=True)
     else:
         im = im.convert("RGBA")
         im.thumbnail(max_size, Image.Resampling.LANCZOS)
-        im.save(out_path, "PNG")
+        im.save(out_path, "PNG", optimize=True)
     return out_path
 
 
