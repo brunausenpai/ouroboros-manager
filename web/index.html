@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ouroboros Manager</title>
+<link rel="icon" type="image/png" href="/assets/ouroboros.png" />
+<style>
+:root {
+  --bg: #08090d;
+  --panel: #11131b;
+  --card: #171a26;
+  --card-h: #1e2334;
+  --border: #252b3d;
+  --text: #f2f4fa;
+  --muted: #8b95ad;
+  --red: #e02a36;
+  --red-h: #f33d49;
+  --teal: #3fcfc0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Clean Top Bar */
+.topbar {
+  height: 60px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  flex-shrink: 0;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  flex-shrink: 0;
+}
+.brand-icon img {
+  width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(224,42,54,.45));
+}
+.brand h1 { font-size: 15.5px; font-weight: 700; }
+
+.folder-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 5px 8px 5px 12px;
+  flex: 1; max-width: 420px; margin-left: 8px;
+}
+.folder-pill span { font-size: 12px; color: var(--muted); }
+.folder-pill input {
+  background: transparent; border: none; color: var(--text);
+  font-size: 13px; font-weight: 600; width: 100%; outline: none;
+}
+
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  transition: .14s; white-space: nowrap;
+}
+.btn:hover { background: var(--card-h); border-color: #39425e; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-primary:hover { background: var(--red-h); border-color: var(--red-h); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--card); color: var(--text); }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+.btn-danger { color: #ff828b; border-color: rgba(224,42,54,.35); }
+.btn-danger:hover { background: rgba(224,42,54,.16); }
+
+/* Main Split */
+.main { flex: 1; display: flex; min-height: 0; }
+
+/* Simplified Sidebar */
+.sidebar {
+  width: 300px; flex-shrink: 0;
+  background: var(--panel); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; min-height: 0;
+}
+.side-top { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.search-in {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 9px; padding: 9px 12px; color: var(--text); font-size: 13px; outline: none;
+}
+.search-in:focus { border-color: var(--red); }
+.side-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.game-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.game-row {
+  padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border: 1px solid transparent; transition: .12s;
+}
+.game-row:hover { background: var(--card); }
+.game-row.active { background: rgba(224,42,54,.13); border-color: rgba(224,42,54,.55); }
+.gr-left { min-width: 0; }
+.gr-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-id { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.gr-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+  background: var(--bg); color: var(--muted); border: 1px solid var(--border); flex-shrink: 0;
+}
+.gr-badge.full { background: rgba(63,207,192,.14); color: var(--teal); border-color: rgba(63,207,192,.4); }
+
+/* Clean Workspace */
+.workspace {
+  flex: 1; overflow-y: auto; padding: 20px 24px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.empty { margin: auto; text-align: center; max-width: 420px; color: var(--muted); line-height: 1.5; }
+.empty h2 { color: var(--text); margin-bottom: 8px; }
+
+/* Hero Banner */
+.hero {
+  position: relative; height: 180px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border); background: #0d0f17;
+  display: flex; align-items: flex-end; justify-content: space-between; padding: 18px 22px;
+}
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .52; }
+.hero-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,9,13,.1) 0%, rgba(8,9,13,.9) 100%); }
+.hero-logo {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  max-height: 88px; max-width: 340px; object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,.75));
+}
+.hero-left, .hero-right { position: relative; z-index: 2; }
+.hero-left h2 { font-size: 21px; font-weight: 700; }
+.hero-left p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.hero-right { display: flex; gap: 8px; }
+
+/* Media Cards — Click card directly to pick/swap! */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 14px;
+}
+.mcard {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  transition: .14s;
+}
+.mcard:hover { border-color: #3a4462; }
+.mcard-top { display: flex; justify-content: space-between; align-items: center; }
+.mcard-top strong { font-size: 13px; }
+.mcard-top span { font-size: 11px; color: var(--muted); }
+.mcard-box {
+  height: 142px; border-radius: 10px; background: var(--bg);
+  border: 1px dashed #293045; display: grid; place-items: center;
+  overflow: hidden; cursor: pointer; position: relative;
+}
+.mcard-box:hover { border-color: var(--teal); }
+.mcard-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.mcard-box.bg img { width: 100%; height: 100%; object-fit: cover; }
+.mcard-empty { text-align: center; color: #636d87; font-size: 12px; }
+.mcard-empty b { display: block; color: var(--teal); font-size: 12.5px; margin-top: 4px; }
+.mcard-actions { display: flex; gap: 6px; }
+.mcard-actions .btn { flex: 1; justify-content: center; }
+
+/* Slim Progress Footer (only visible when busy or showing status) */
+.footer {
+  height: 40px; background: var(--panel); border-top: 1px solid var(--border);
+  padding: 0 18px; display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+  font-size: 12px; color: var(--muted);
+}
+.prog { width: 220px; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; display: none; }
+.prog.show { display: block; }
+.prog-bar { height: 100%; background: linear-gradient(90deg, var(--red), var(--teal)); width: 0%; transition: width .2s; }
+
+/* Modal */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,.74); backdrop-filter: blur(4px);
+  display: none; place-items: center; z-index: 99; padding: 24px;
+}
+.modal-bg.open { display: grid; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+  width: min(860px, 95vw); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+.cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.cand {
+  background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+  padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: .14s;
+}
+.cand:hover { border-color: var(--teal); transform: translateY(-2px); }
+.cand img { width: 100%; height: 132px; object-fit: contain; background: var(--bg); border-radius: 7px; }
+.cand small { font-size: 11px; color: var(--muted); text-align: center; }
+.manual-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 12px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 8px;
+}
+.cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cfg-f { display: flex; flex-direction: column; gap: 4px; }
+.cfg-f.full { grid-column: 1 / -1; }
+.cfg-f label { font-size: 11.5px; color: var(--muted); }
+.cfg-f input, .cfg-f textarea, .cfg-f select {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; color: var(--text); font-size: 13px; font-family: inherit;
+}
+.pdf-frame { width: 100%; height: 68vh; border: none; border-radius: 10px; background: #1a1c24; }
+.picker-search { display: flex; gap: 8px; margin-bottom: 14px; position: relative; }
+.picker-search input {
+  flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; color: var(--text); font-size: 13px; outline: none;
+}
+.picker-search input:focus { border-color: var(--teal); }
+.ac-wrap { position: relative; flex: 1; display: flex; }
+.ac-wrap input { width: 100%; }
+.ac-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 120;
+  background: #141824; border: 1px solid #35405c; border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.65); max-height: 260px; overflow-y: auto;
+  display: none; flex-direction: column;
+}
+.ac-menu.open { display: flex; }
+.ac-item {
+  padding: 9px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.05); font-size: 13px;
+}
+.ac-item:last-child { border-bottom: none; }
+.ac-item:hover { background: rgba(63,207,192,.14); }
+.ac-item strong { color: var(--text); display: block; }
+.ac-item small { color: var(--muted); font-size: 11px; }
+.ac-arts {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  background: rgba(63,207,192,.12); color: var(--teal); border: 1px solid rgba(63,207,192,.3);
+  white-space: nowrap; flex-shrink: 0;
+}
+
+/* Drive / USB Selection Screen */
+.drive-screen {
+  position: fixed; inset: 0; z-index: 60;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -10%, rgba(224,42,54,.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 100%, rgba(63,207,192,.07), transparent 70%),
+    #07090e;
+  display: none; flex-direction: column; align-items: center;
+  padding: 32px 28px; overflow-y: auto;
+}
+.drive-screen.open { display: flex; }
+.ds-wrap { width: min(820px, 100%); display: flex; flex-direction: column; gap: 22px; margin: auto 0; }
+.ds-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.ds-title { display: flex; align-items: center; gap: 16px; }
+.ds-title img { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 0 16px rgba(224,42,54,.55)); }
+.ds-title h2 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.ds-title p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.ds-head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.ds-sec-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+}
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+.dcard {
+  background: linear-gradient(180deg, rgba(22,26,38,.92), rgba(15,18,27,.96));
+  border: 1px solid rgba(255,255,255,.08); border-radius: 16px;
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
+  transition: border-color .16s, transform .16s, box-shadow .16s;
+}
+.dcard:hover { border-color: rgba(255,255,255,.18); transform: translateY(-1px); }
+.dcard.usb {
+  border-color: rgba(63,207,192,.32);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(63,207,192,.12);
+}
+.dcard-top { display: flex; align-items: center; gap: 14px; }
+.dcard-letter {
+  width: 50px; height: 50px; border-radius: 13px; flex-shrink: 0;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+  display: grid; place-items: center; font-size: 19px; font-weight: 800; color: var(--text);
+}
+.dcard.usb .dcard-letter {
+  background: rgba(63,207,192,.12); border-color: rgba(63,207,192,.4); color: var(--teal);
+}
+.dcard-info { flex: 1; min-width: 0; }
+.dcard-name {
+  font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.dcard-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--muted); margin-top: 4px;
+}
+.pill {
+  font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: var(--muted);
+  white-space: nowrap;
+}
+.pill-usb { background: rgba(63,207,192,.14); color: var(--teal); border-color: rgba(63,207,192,.38); }
+.pill-opl { background: rgba(34,197,94,.14); color: #4ade80; border-color: rgba(34,197,94,.38); }
+.dcard-bar { height: 6px; background: rgba(255,255,255,.07); border-radius: 99px; overflow: hidden; }
+.dcard-bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--teal), var(--red)); }
+.dcard-notice {
+  font-size: 12px; line-height: 1.45; color: #fbbf24; background: rgba(245,158,11,.1);
+  border: 1px solid rgba(245,158,11,.28); border-radius: 9px; padding: 8px 12px;
+}
+.dcard-actions { display: flex; gap: 10px; }
+.dcard-actions .btn { flex: 1; justify-content: center; padding: 9px 14px; }
+
+.ds-empty-usb {
+  background: rgba(17,19,27,.7); border: 1px dashed rgba(255,255,255,.15);
+  border-radius: 16px; padding: 24px; text-align: center; color: var(--muted); font-size: 13px;
+}
+.ds-empty-usb strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+.ds-smb-card {
+  background: rgba(17,19,27,.85); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.ds-smb-left { display: flex; align-items: center; gap: 12px; }
+.ds-smb-ico {
+  width: 40px; height: 40px; border-radius: 10px; background: var(--card);
+  border: 1px solid var(--border); display: grid; place-items: center; font-size: 18px;
+}
+.ds-smb-left strong { font-size: 14px; display: block; }
+.ds-smb-left span { font-size: 12px; color: var(--muted); }
+
+.ds-local-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.ds-local-row {
+  background: rgba(17,19,27,.65); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 11px; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.ds-local-row span { font-size: 12.5px; color: var(--muted); }
+.ds-local-row strong { color: var(--text); margin-right: 6px; }
+
+.ds-foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  font-size: 11.5px; color: #67728c; padding-top: 4px;
+}
+.warn-box {
+  background: rgba(224,42,54,.12); border: 1px solid rgba(224,42,54,.4);
+  border-radius: 10px; padding: 12px; font-size: 12.5px; line-height: 1.45; color: #ffb4ba;
+  margin-bottom: 14px;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon"><img src="/assets/ouroboros.png" alt="Ouroboros" /></div>
+    <h1>Ouroboros Manager</h1>
+  </div>
+
+  <div class="folder-pill">
+    <span id="lblPs2Folder">Pasta PS2:</span>
+    <input id="rootDir" type="text" placeholder="Ex: E:\" onkeydown="if(event.key==='Enter')applyFolder()" />
+    <button class="btn btn-sm" id="btnDrivesTop" onclick="openDriveScreen()">Discos / USB</button>
+    <button class="btn btn-sm" id="btnFolderTop" onclick="pickFolder()">Pasta</button>
+  </div>
+
+  <div class="top-right">
+    <button class="btn btn-sm" id="btnLangTop" onclick="toggleLang()" title="Switch language / Trocar idioma">PT / EN</button>
+    <button class="btn btn-primary" id="btnBatchTop" onclick="startBatchQuick()">⬇ Baixar Tudo</button>
+    <button class="btn" id="btnToolsTop" onclick="openToolsModal()">⚙ Ferramentas</button>
+  </div>
+</div>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="side-top">
+      <input id="searchInput" class="search-in" type="text" placeholder="Buscar jogo..." oninput="renderList()" />
+      <div class="side-info">
+        <span id="gameCountLbl">0 jogos</span>
+        <a href="#" id="lnkRefreshList" style="color:var(--teal);text-decoration:none" onclick="loadGames(true);return false;">↻ Atualizar lista</a>
+      </div>
+    </div>
+    <div class="game-list" id="gameList"></div>
+  </aside>
+
+  <section class="workspace" id="workspace">
+    <div class="empty">
+      <h2 id="emptyH2">Selecione seu Pendrive / HD PS2</h2>
+      <p id="emptyP">Clique em <b>Discos / USB</b> lá em cima e aponte para seu pendrive PS2.</p>
+    </div>
+  </section>
+</div>
+
+<div class="footer">
+  <span id="statusText">Pronto.</span>
+  <div class="prog" id="progBox"><div class="prog-bar" id="progBar"></div></div>
+  <button class="btn btn-sm btn-danger" id="btnCancel" style="display:none" onclick="cancelTask()">Cancelar</button>
+  <span id="dbSummary" style="margin-left:auto"></span>
+</div>
+
+<div class="drive-screen" id="driveScreen">
+  <div class="ds-wrap">
+    <div class="ds-head">
+      <div class="ds-title">
+        <img src="/assets/ouroboros.png" alt="Ouroboros" />
+        <div>
+          <h2 id="dsTitle">Onde estão seus jogos de PS2?</h2>
+          <p id="dsSub">Selecione um pendrive USB pronto para OPL, formate um novo pendrive ou escolha uma pasta SMB / HD.</p>
+        </div>
+      </div>
+      <div class="ds-head-actions">
+        <button class="btn btn-sm" id="btnLangDrive" onclick="toggleLang()">PT / EN</button>
+        <button class="btn btn-sm" id="btnRefreshDrives" onclick="loadDrives()">↻ Atualizar</button>
+        <button class="btn btn-sm" id="btnCloseDrive" style="display:none" onclick="closeDriveScreen()">Voltar aos Jogos</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="ds-sec-label">
+        <span id="dsSecUsb">Pendrives e Discos USB Conectados</span>
+        <span id="usbCountLbl"></span>
+      </div>
+      <div class="ds-grid" id="usbGrid">
+        <p style="color:var(--muted)">Detectando pendrives conectados...</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="ds-sec-label">
+        <span id="dsSecCustom">Pasta Personalizada (SMB / Rede / HD Interno)</span>
+        <a href="#" id="toggleLocalLink" style="color:var(--muted);text-decoration:none;font-weight:600;text-transform:none;letter-spacing:0" onclick="toggleLocalDrives();return false;">Mostrar discos internos</a>
+      </div>
+      <div class="ds-smb-card">
+        <div class="ds-smb-left">
+          <div class="ds-smb-ico">📁</div>
+          <div>
+            <strong id="dsSmbTitle">Escolher pasta do computador ou rede SMB</strong>
+            <span id="dsSmbSub">Ideal para servidores SMB (ex: <code>D:\PS2SMB</code>) ou pastas locais com <code>DVD/</code> e <code>ART/</code></span>
+          </div>
+        </div>
+        <button class="btn" id="btnSelectFolder" onclick="pickFolderFromDriveScreen()">Selecionar Pasta...</button>
+      </div>
+      <div class="ds-local-list" id="localDrivesBox" style="display:none"></div>
+    </div>
+
+    <div class="ds-foot">
+      <span id="dsFoot">Estrutura OPL / Ouroboros criada automaticamente: DVD · CD · ART · CFG · VMC · THM · CHT · APPS · POPS</span>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="manualFileIn" style="display:none" />
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="btn btn-sm" id="btnModalClose" onclick="closeModal()">Fechar</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+let GAMES = [];
+let SELECTED_ID = null;
+let SETTINGS = {};
+let DB_STATS = {};
+let TASK_POLL = null;
+let BUST = Date.now();
+
+let LANG = "pt";
+
+const I18N = {
+  pt: {
+    ps2Folder: "Pasta PS2:", drivesBtn: "Discos / USB", folderBtn: "Pasta",
+    downloadAll: "⬇ Baixar Tudo", toolsBtn: "⚙ Ferramentas", searchGame: "Buscar jogo...",
+    games: "jogos", refreshList: "↻ Atualizar lista", ready: "Pronto.", cancel: "Cancelar",
+    close: "Fechar", dsTitle: "Onde estão seus jogos de PS2?",
+    dsSub: "Selecione um pendrive USB pronto para OPL, formate um novo pendrive ou escolha uma pasta SMB / HD.",
+    refresh: "↻ Atualizar", backToGames: "Voltar aos Jogos",
+    dsSecUsb: "Pendrives e Discos USB Conectados", dsSecCustom: "Pasta Personalizada (SMB / Rede / HD Interno)",
+    showLocal: "Mostrar discos internos", hideLocal: "Ocultar discos internos",
+    dsSmbTitle: "Escolher pasta do computador ou rede SMB",
+    dsSmbSub: "Ideal para servidores SMB (ex: <code>D:\\PS2SMB</code>) ou pastas locais com <code>DVD/</code> e <code>ART/</code>",
+    selectFolder: "Selecionar Pasta...",
+    dsFoot: "Estrutura OPL / Ouroboros criada automaticamente: DVD · CD · ART · CFG · VMC · THM · CHT · APPS · POPS",
+    detectingUsb: "Detectando pendrives conectados...", noneConnected: "Nenhum conectado",
+    device1: "dispositivo", deviceN: "dispositivos",
+    noUsbTitle: "Nenhum pendrive ou HD USB detectado",
+    noUsbSub: "Conecte seu pendrive de PlayStation 2 e clique em <b>↻ Atualizar</b>, ou selecione uma pasta SMB abaixo.",
+    noOpl: "Sem pastas OPL", ntfsWarn: "⚠ Formatado em <b>{fs}</b> — o PS2 no USB exige <b>exFAT</b> ou <b>FAT32</b>.",
+    openUsbOpl: "Abrir Pendrive OPL", useCreateOpl: "Usar e Criar Pastas OPL", formatPs2: "Formatar p/ PS2",
+    freeOf: "{free} GB livres de {size} GB", usedPct: "{pct}% usado",
+    open: "Abrir", createOpl: "Criar Pastas OPL",
+    noArt: "Sem arte", pickPlus: "+ Escolher", missing: "Faltando", pdfReady: "PDF pronto p/ PS2",
+    swap: "Trocar", choose: "Escolher", pcBtn: "📂 PC", fromPcBtn: "📂 Do PC", readBtn: "Ler",
+    matchTitleBtn: "🔍 Trocar Título", dlArtManual: "⬇ Baixar Artes e Manual", downloading: "Baixando...",
+    searchBtn: "Buscar", dlPdfBtn: "Baixar PDF", artsCount: "{n}/6 artes",
+    autoConvPs2: "Conversão automática para PS2",
+    linkTitleHead: "Vincular Título PS2", linkTitleDesc: "Se o jogo não foi reconhecido automaticamente, comece a digitar o nome abaixo e escolha o título oficial de PS2 no autocomplete para baixar todas as artes e o manual.",
+    linkTitlePh: "Digite o nome do jogo de PS2...", linkTitleBtn: "⬇ Baixar Mídias",
+    linkTitleTip: "Dica: clique em qualquer sugestão da lista para selecionar o título exato do LaunchBox.",
+    pickTitle: "Escolher {slot}", pickPh: "Digite outro nome (autocomplete PS2)...",
+    dbReady: "Banco pronto: {g} jogos PS2 · {m} manuais PDF",
+    dbNotReady: "Banco não indexado — clique em Ferramentas → Atualizar Banco",
+    slots: { BG: "Fundo (BG)", LGO: "Clear Logo", COV: "Capa Frente", COV2: "Capa Verso", LAB: "Lombada (Spine)", ICO: "Arte do Disco", MANUAL: "Manual PDF" },
+    noGamesH2: "Nenhum jogo encontrado", noGamesP: "Coloque seus jogos <code>.iso</code> ou <code>.zso</code> em <b>DVD/</b> ou <b>CD/</b> dentro da pasta selecionada.",
+  },
+  en: {
+    ps2Folder: "PS2 Folder:", drivesBtn: "Drives / USB", folderBtn: "Folder",
+    downloadAll: "⬇ Download All", toolsBtn: "⚙ Tools", searchGame: "Search game...",
+    games: "games", refreshList: "↻ Refresh list", ready: "Ready.", cancel: "Cancel",
+    close: "Close", dsTitle: "Where are your PS2 games?",
+    dsSub: "Select an OPL-ready USB drive, format a new flash drive for PS2, or pick a local / SMB folder.",
+    refresh: "↻ Refresh", backToGames: "Back to Games",
+    dsSecUsb: "Connected USB Flash Drives & Disks", dsSecCustom: "Custom Folder (SMB / Network / Internal Drive)",
+    showLocal: "Show internal drives", hideLocal: "Hide internal drives",
+    dsSmbTitle: "Choose a local or SMB network folder",
+    dsSmbSub: "Ideal for SMB shares (e.g. <code>D:\\PS2SMB</code>) or local folders containing <code>DVD/</code> and <code>ART/</code>",
+    selectFolder: "Select Folder...",
+    dsFoot: "OPL / Ouroboros folder structure created automatically: DVD · CD · ART · CFG · VMC · THM · CHT · APPS · POPS",
+    detectingUsb: "Detecting connected USB drives...", noneConnected: "None connected",
+    device1: "device", deviceN: "devices",
+    noUsbTitle: "No USB flash drive or external disk detected",
+    noUsbSub: "Plug in your PlayStation 2 USB drive and click <b>↻ Refresh</b>, or choose an SMB folder below.",
+    noOpl: "No OPL folders", ntfsWarn: "⚠ Formatted as <b>{fs}</b> — PS2 USB requires <b>exFAT</b> or <b>FAT32</b>.",
+    openUsbOpl: "Open OPL Drive", useCreateOpl: "Use & Create OPL Folders", formatPs2: "Format for PS2",
+    freeOf: "{free} GB free of {size} GB", usedPct: "{pct}% used",
+    open: "Open", createOpl: "Create OPL Folders",
+    noArt: "No artwork", pickPlus: "+ Choose", missing: "Missing", pdfReady: "PS2-ready PDF",
+    swap: "Swap", choose: "Choose", pcBtn: "📂 PC", fromPcBtn: "📂 From PC", readBtn: "Read",
+    matchTitleBtn: "🔍 Match Title", dlArtManual: "⬇ Download Art & Manual", downloading: "Downloading...",
+    searchBtn: "Search", dlPdfBtn: "Download PDF", artsCount: "{n}/6 arts",
+    autoConvPs2: "Auto-converted for PS2",
+    linkTitleHead: "Match PS2 Title", linkTitleDesc: "If a game wasn't matched automatically, start typing below and pick the official PS2 title from autocomplete to download all artwork and its PDF manual.",
+    linkTitlePh: "Type a PS2 game title...", linkTitleBtn: "⬇ Download Media",
+    linkTitleTip: "Tip: click any suggestion in the list to select the exact LaunchBox PS2 title.",
+    pickTitle: "Choose {slot}", pickPh: "Type another name (PS2 autocomplete)...",
+    dbReady: "Database ready: {g} PS2 games · {m} PDF manuals",
+    dbNotReady: "Database not indexed — open Tools → Update Database",
+    slots: { BG: "Background (BG)", LGO: "Clear Logo", COV: "Front Cover", COV2: "Back Cover", LAB: "Spine (Label)", ICO: "Disc Art", MANUAL: "PDF Manual" },
+    noGamesH2: "No games found", noGamesP: "Place your <code>.iso</code> or <code>.zso</code> games inside <b>DVD/</b> or <b>CD/</b> in the selected folder.",
+  },
+};
+
+function t(k, vars = {}) {
+  let s = (I18N[LANG] && I18N[LANG][k]) || I18N.pt[k] || k;
+  for (const [vk, vv] of Object.entries(vars)) s = s.replaceAll(`{${vk}}`, vv);
+  return s;
+}
+
+function slotLabel(key) {
+  return (I18N[LANG]?.slots?.[key]) || key;
+}
+
+function applyLang() {
+  document.documentElement.lang = LANG === "en" ? "en" : "pt-BR";
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+  setText("lblPs2Folder", t("ps2Folder"));
+  setText("btnDrivesTop", t("drivesBtn"));
+  setText("btnFolderTop", t("folderBtn"));
+  setText("btnBatchTop", t("downloadAll"));
+  setText("btnToolsTop", t("toolsBtn"));
+  setText("lnkRefreshList", t("refreshList"));
+  setText("btnCancel", t("cancel"));
+  setText("btnModalClose", t("close"));
+  setText("dsTitle", t("dsTitle"));
+  setText("dsSub", t("dsSub"));
+  setText("btnRefreshDrives", t("refresh"));
+  setText("btnCloseDrive", t("backToGames"));
+  setText("dsSecUsb", t("dsSecUsb"));
+  setText("dsSecCustom", t("dsSecCustom"));
+  setText("toggleLocalLink", SHOW_LOCAL_DRIVES ? t("hideLocal") : t("showLocal"));
+  setText("dsSmbTitle", t("dsSmbTitle"));
+  setHtml("dsSmbSub", t("dsSmbSub"));
+  setText("btnSelectFolder", t("selectFolder"));
+  setText("dsFoot", t("dsFoot"));
+  const si = document.getElementById("searchInput"); if (si) si.placeholder = t("searchGame");
+  const lLbl = LANG === "en" ? "🇺🇸 EN" : "🇧🇷 PT";
+  setText("btnLangTop", lLbl);
+  setText("btnLangDrive", lLbl);
+  updateDbSummary();
+  renderList();
+  renderWorkspace();
+  if (document.getElementById("driveScreen").classList.contains("open")) renderDrivesFromCache();
+}
+
+async function toggleLang() {
+  LANG = LANG === "en" ? "pt" : "en";
+  SETTINGS.lang = LANG;
+  applyLang();
+  await api("/api/settings", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ lang: LANG }) });
+}
+
+const SLOTS = [
+  { key: "BG",     isBg: true },
+  { key: "LGO",    },
+  { key: "COV",    },
+  { key: "COV2",   },
+  { key: "LAB",    },
+  { key: "ICO",    },
+  { key: "MANUAL", isPdf: true },
+];
+
+async function api(u, o) { const r = await fetch(u, o); return await r.json(); }
+
+async function init() {
+  const st = await api("/api/status");
+  SETTINGS = st.settings || {};
+  DB_STATS = st.db || {};
+  const urlLang = new URLSearchParams(location.search).get("lang");
+  LANG = (urlLang === "en" || urlLang === "pt") ? urlLang : (SETTINGS.lang === "en" ? "en" : "pt");
+  document.getElementById("rootDir").value = SETTINGS.root_dir || "";
+  document.getElementById("statusText").textContent = t("ready");
+  applyLang();
+  await loadGames(false);
+  if (st.task && st.task.running) pollTask();
+  openDriveScreen();
+}
+
+let DRIVES_CACHE = [];
+
+async function openDriveScreen() {
+  document.getElementById("driveScreen").classList.add("open");
+  document.getElementById("btnCloseDrive").style.display = SETTINGS.root_dir ? "inline-flex" : "none";
+  await loadDrives();
+}
+
+function closeDriveScreen() {
+  document.getElementById("driveScreen").classList.remove("open");
+}
+
+let SHOW_LOCAL_DRIVES = false;
+
+function toggleLocalDrives() {
+  SHOW_LOCAL_DRIVES = !SHOW_LOCAL_DRIVES;
+  document.getElementById("localDrivesBox").style.display = SHOW_LOCAL_DRIVES ? "flex" : "none";
+  document.getElementById("toggleLocalLink").textContent = SHOW_LOCAL_DRIVES ? t("hideLocal") : t("showLocal");
+}
+
+async function loadDrives() {
+  document.getElementById("usbGrid").innerHTML = `<p style="color:var(--muted)">${t("detectingUsb")}</p>`;
+  const r = await api("/api/drives");
+  DRIVES_CACHE = r.drives || [];
+  renderDrivesFromCache();
+}
+
+function renderDrivesFromCache() {
+  const usbGrid = document.getElementById("usbGrid");
+  const localBox = document.getElementById("localDrivesBox");
+  const usbDrives = DRIVES_CACHE.filter(d => d.is_usb);
+  const localDrives = DRIVES_CACHE.filter(d => !d.is_usb && (!d.is_system || d.has_opl));
+
+  document.getElementById("usbCountLbl").textContent = usbDrives.length
+    ? `${usbDrives.length} ${usbDrives.length > 1 ? t("deviceN") : t("device1")}`
+    : t("noneConnected");
+
+  if (!usbDrives.length) {
+    usbGrid.innerHTML = `
+      <div class="ds-empty-usb" style="grid-column:1/-1">
+        <strong>${t("noUsbTitle")}</strong>
+        ${t("noUsbSub")}
+      </div>`;
+  } else {
+    usbGrid.innerHTML = usbDrives.map(d => {
+      const oplTag = d.has_opl
+        ? `<span class="pill pill-opl">✓ OPL · ${d.game_count} ${t("games")}</span>`
+        : `<span class="pill">${t("noOpl")}</span>`;
+      const isNtfs = d.fs && !["EXFAT", "FAT32"].includes(d.fs.toUpperCase());
+      const notice = isNtfs
+        ? `<div class="dcard-notice">${t("ntfsWarn", { fs: esc(d.fs) })}</div>`
+        : "";
+      const useBtn = d.has_opl
+        ? `<button class="btn btn-primary" onclick="useDriveLetter('${esc(d.letter)}', false)">${t("openUsbOpl")}</button>`
+        : `<button class="btn btn-primary" onclick="useDriveLetter('${esc(d.letter)}', true)">${t("useCreateOpl")}</button>`;
+      const fmtBtn = d.can_format
+        ? `<button class="btn btn-danger" onclick="openFormatModal('${d.letter}')">${t("formatPs2")}</button>`
+        : "";
+      return `
+        <div class="dcard usb">
+          <div class="dcard-top">
+            <div class="dcard-letter">${esc(d.letter)}:</div>
+            <div class="dcard-info">
+              <div class="dcard-name">${esc(d.label)} <span class="pill pill-usb">USB</span> ${oplTag}</div>
+              <div class="dcard-meta">
+                <span>${t("freeOf", { free: d.free_gb, size: d.size_gb })}</span>
+                <span>${esc(d.fs || "RAW")} · ${t("usedPct", { pct: d.used_pct })}</span>
+              </div>
+            </div>
+          </div>
+          <div class="dcard-bar"><div style="width:${Math.min(100, d.used_pct)}%"></div></div>
+          ${notice}
+          <div class="dcard-actions">${useBtn}${fmtBtn}</div>
+        </div>`;
+    }).join("");
+  }
+
+  localBox.innerHTML = localDrives.length
+    ? localDrives.map(d => `
+        <div class="ds-local-row">
+          <div>
+            <strong>${esc(d.letter)}:\\ ${esc(d.label)}</strong>
+            <span>${t("freeOf", { free: d.free_gb, size: d.size_gb })} · ${esc(d.fs)} ${d.has_opl ? `· ✓ OPL (${d.game_count} ${t("games")})` : ""}</span>
+          </div>
+          <button class="btn btn-sm" onclick="useDriveLetter('${esc(d.letter)}', ${d.has_opl ? 'false' : 'true'})">${d.has_opl ? t("open") : t("createOpl")}</button>
+        </div>`).join("")
+    : `<div class="ds-local-row"><span>C:\\ protected.</span></div>`;
+}
+
+async function useDriveLetter(letter, createFolders) {
+  return useDrive(letter + ":\\", createFolders);
+}
+
+async function useDrive(path, createFolders) {
+  const endpoint = createFolders ? "/api/drives/prepare" : "/api/set-folder";
+  const payload = createFolders ? { path } : { root_dir: path };
+  const r = await api(endpoint, {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify(payload)
+  });
+  if (r.ok) {
+    SETTINGS.root_dir = r.root_dir;
+    document.getElementById("rootDir").value = r.root_dir;
+    GAMES = r.games || [];
+    SELECTED_ID = GAMES.length ? GAMES[0].game_id : null;
+    closeDriveScreen();
+    renderList(); renderWorkspace();
+    if (createFolders && r.created_folders && r.created_folders.length) {
+      document.getElementById("statusText").textContent = `Pastas OPL criadas em ${r.root_dir}: ${r.created_folders.join(", ")}`;
+    }
+  } else {
+    alert(r.error || "Não foi possível abrir o disco.");
+  }
+}
+
+async function pickFolderFromDriveScreen() {
+  const r = await api("/api/pick-folder", { method: "POST" });
+  if (r.ok) {
+    SETTINGS.root_dir = r.root_dir;
+    document.getElementById("rootDir").value = r.root_dir;
+    GAMES = r.games || [];
+    SELECTED_ID = GAMES.length ? GAMES[0].game_id : null;
+    closeDriveScreen();
+    renderList(); renderWorkspace();
+  }
+}
+
+function openFormatModal(letter) {
+  const d = DRIVES_CACHE.find(x => x.letter === letter);
+  if (!d) return;
+  const allowFat32 = d.size_gb <= 32.0;
+  openModal(`Formatar Pendrive ${d.letter}:\\ para PS2`, `
+    <div class="warn-box">
+      <b>Atenção!</b> Todos os arquivos atuais do pendrive <b>${esc(d.letter)}:\\ (${esc(d.label)} · ${d.size_gb} GB)</b> serão apagados permanentemente.<br/>
+      Logo após formatar, o Ouroboros Manager cria automaticamente todas as pastas no padrão OPL (<b>DVD, CD, ART, CFG, VMC, THM, CHT, APPS, POPS</b>).
+    </div>
+    <div class="cfg-grid" style="margin-bottom:14px">
+      <div class="cfg-f full">
+        <label>Sistema de arquivos para PlayStation 2</label>
+        <select id="fmtFs">
+          <option value="exFAT" selected>exFAT — Recomendado (Ouroboros / OPL moderno, aceita ISOs maiores que 4 GB)</option>
+          ${allowFat32 ? `<option value="FAT32">FAT32 — Compatível com OPL clássico / uLaunchELF (limite 4 GB por arquivo)</option>` : `<option value="FAT32" disabled>FAT32 (indisponível no Windows para unidades > 32 GB — use exFAT)</option>`}
+        </select>
+      </div>
+      <div class="cfg-f full">
+        <label>Nome do pendrive (até 11 caracteres)</label>
+        <input id="fmtLabel" value="OUROBOROS" maxlength="11" />
+      </div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:16px;cursor:pointer">
+      <input type="checkbox" id="fmtConfirm" onchange="document.getElementById('btnDoFmt').disabled=!this.checked" />
+      Confirmo que desejo apagar todos os dados de ${esc(d.letter)}:\\ e formatar para PS2
+    </label>
+    <div id="fmtMsg" style="font-size:12.5px;color:var(--teal);margin-bottom:10px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="btnDoFmt" disabled onclick="runFormatUsb('${d.letter}')">Formatar e Configurar OPL</button>
+    </div>
+  `);
+}
+
+async function runFormatUsb(letter) {
+  const fs = document.getElementById("fmtFs").value;
+  const label = document.getElementById("fmtLabel").value.trim() || "OUROBOROS";
+  const btn = document.getElementById("btnDoFmt");
+  const msg = document.getElementById("fmtMsg");
+  btn.disabled = true;
+  btn.textContent = "Formatando...";
+  msg.style.color = "var(--teal)";
+  msg.textContent = `Formatando ${letter}:\\ em ${fs} e criando pastas OPL... (aceite a permissão de Administrador se o Windows solicitar)`;
+  try {
+    const r = await api("/api/drives/format", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ letter, filesystem: fs, label })
+    });
+    if (r.ok) {
+      SETTINGS.root_dir = r.root_dir;
+      document.getElementById("rootDir").value = r.root_dir;
+      GAMES = r.games || [];
+      SELECTED_ID = null;
+      closeModal();
+      closeDriveScreen();
+      renderList(); renderWorkspace();
+      document.getElementById("statusText").textContent = `Pendrive ${r.root_dir} formatado em ${r.result.filesystem} com pastas OPL prontas!`;
+    } else {
+      msg.style.color = "#ff828b";
+      msg.textContent = "Erro: " + (r.error || "não foi possível formatar.");
+      btn.disabled = false;
+      btn.textContent = "Formatar e Configurar OPL";
+    }
+  } catch (e) {
+    msg.style.color = "#ff828b";
+    msg.textContent = "Erro de conexão durante formatação.";
+    btn.disabled = false;
+    btn.textContent = "Formatar e Configurar OPL";
+  }
+}
+
+function updateDbSummary() {
+  const el = document.getElementById("dbSummary");
+  el.textContent = DB_STATS.ready
+    ? t("dbReady", { g: DB_STATS.ps2_games, m: DB_STATS.manuals })
+    : t("dbNotReady");
+}
+
+async function pickFolder() {
+  const r = await api("/api/pick-folder", { method: "POST" });
+  if (r.ok) {
+    document.getElementById("rootDir").value = r.root_dir;
+    GAMES = r.games || [];
+    SELECTED_ID = GAMES.length ? GAMES[0].game_id : null;
+    renderList(); renderWorkspace();
+  }
+}
+
+async function applyFolder() {
+  const rd = document.getElementById("rootDir").value.trim();
+  const r = await api("/api/set-folder", {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ root_dir: rd })
+  });
+  if (r.ok) {
+    GAMES = r.games || [];
+    SELECTED_ID = GAMES.length ? GAMES[0].game_id : null;
+    renderList(); renderWorkspace();
+  } else {
+    alert(r.error || "Pasta não encontrada.");
+  }
+}
+
+async function loadGames(rescan) {
+  const r = await api("/api/games?rescan=" + (rescan ? "1" : "0"));
+  GAMES = r.games || [];
+  if (!SELECTED_ID && GAMES.length) SELECTED_ID = GAMES[0].game_id;
+  if (SELECTED_ID && !GAMES.find(g => g.game_id === SELECTED_ID)) SELECTED_ID = GAMES.length ? GAMES[0].game_id : null;
+  BUST = Date.now();
+  renderList(); renderWorkspace();
+}
+
+function renderList() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const list = GAMES.filter(g => !q || g.title.toLowerCase().includes(q) || g.game_id.toLowerCase().includes(q));
+  document.getElementById("gameCountLbl").textContent = `${list.length} ${t("games")}`;
+  document.getElementById("gameList").innerHTML = list.map(g => {
+    const cnt = SLOTS.filter(s => g.art && g.art[s.key]).length;
+    const full = cnt === SLOTS.length ? "full" : "";
+    const act = g.game_id === SELECTED_ID ? "active" : "";
+    return `
+      <div class="game-row ${act}" onclick="selectGame('${g.game_id}')">
+        <div class="gr-left">
+          <div class="gr-title">${esc(g.title)}</div>
+          <div class="gr-id">${esc(g.game_id)} · ${g.format}</div>
+        </div>
+        <span class="gr-badge ${full}">${cnt}/7</span>
+      </div>`;
+  }).join("");
+}
+
+function selectGame(gid) {
+  SELECTED_ID = gid;
+  renderList(); renderWorkspace();
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById("workspace");
+  const g = GAMES.find(x => x.game_id === SELECTED_ID);
+  if (!g) {
+    ws.innerHTML = `<div class="empty"><h2>${t("noGamesH2")}</h2><p>${t("noGamesP")}</p></div>`;
+    return;
+  }
+
+  const bgUrl = g.art.BG ? `/api/local-art/${encodeURIComponent(g.art.BG.filename)}?t=${BUST}` : "";
+  const lgoUrl = g.art.LGO ? `/api/local-art/${encodeURIComponent(g.art.LGO.filename)}?t=${BUST}` : "";
+
+  const cards = SLOTS.map(s => {
+    const it = g.art[s.key];
+    let body = `<div class="mcard-empty">${t("noArt")}<b>${t("pickPlus")}</b></div>`;
+    let meta = t("missing");
+    if (it) {
+      meta = `${Math.max(1, Math.round(it.size / 1024))} KB`;
+      if (s.isPdf) {
+        body = `<div style="text-align:center;color:var(--teal)"><div style="font-size:36px">📄</div><div style="font-size:12px;margin-top:4px">${t("pdfReady")}</div></div>`;
+      } else {
+        body = `<img src="/api/local-art/${encodeURIComponent(it.filename)}?t=${BUST}" />`;
+      }
+    }
+    const clickAction = (s.isPdf && it) ? `viewPdf('${esc(it.filename)}')` : `openPicker('${g.game_id}','${s.key}')`;
+    return `
+      <div class="mcard">
+        <div class="mcard-top"><strong>${slotLabel(s.key)}</strong><span>${meta}</span></div>
+        <div class="mcard-box ${s.isBg ? 'bg' : ''}" onclick="${clickAction}">${body}</div>
+        <div class="mcard-actions">
+          <button class="btn btn-sm" onclick="openPicker('${g.game_id}','${s.key}')">${it ? t("swap") : t("choose")}</button>
+          <button class="btn btn-sm" onclick="triggerLocalUpload('${g.game_id}','${s.key}')">${t("pcBtn")}</button>
+          ${(s.isPdf && it) ? `<button class="btn btn-sm" style="color:var(--teal)" onclick="viewPdf('${esc(it.filename)}')">${t("readBtn")}</button>` : ""}
+          ${it ? `<button class="btn btn-sm btn-danger" style="flex:0 0 auto" onclick="delArt('${g.game_id}','${s.key}')">✕</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  ws.innerHTML = `
+    <div class="hero">
+      ${bgUrl ? `<img class="hero-bg" src="${bgUrl}" />` : ""}
+      <div class="hero-grad"></div>
+      ${lgoUrl ? `<img class="hero-logo" src="${lgoUrl}" />` : ""}
+      <div class="hero-left">
+        <h2>${esc(g.title)}</h2>
+        <p>${esc(g.game_id)} · ${g.size_mb} MB · ${g.media}/${esc(g.filename)}</p>
+      </div>
+      <div class="hero-right">
+        <button class="btn" onclick="openTitleMatchModal('${g.game_id}')">${t("matchTitleBtn")}</button>
+        <button class="btn" onclick="openCfgModal('${g.game_id}')">Info / CFG</button>
+        <button class="btn btn-primary" id="btnDlOne" onclick="downloadOne('${g.game_id}')">${t("dlArtManual")}</button>
+      </div>
+    </div>
+    <div class="media-grid">${cards}</div>
+  `;
+}
+
+async function downloadOne(gid, customQuery = "") {
+  if (!DB_STATS.ready) { alert("Clique em Ferramentas → Atualizar Banco primeiro."); return; }
+  const btn = document.getElementById("btnDlOne");
+  if (btn) { btn.disabled = true; btn.textContent = "Baixando..."; }
+  document.getElementById("statusText").textContent = `Baixando mídias e convertendo manual PDF de ${gid}...`;
+  try {
+    const r = await api(`/api/game/${encodeURIComponent(gid)}/download`, {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ force: true, query: customQuery })
+    });
+    BUST = Date.now();
+    if (r.game) {
+      const i = GAMES.findIndex(x => x.game_id === gid);
+      if (i >= 0) GAMES[i] = r.game;
+    }
+    const matchedLbl = r.result?.matched ? ` (${r.result.matched})` : "";
+    document.getElementById("statusText").textContent = `${gid}${matchedLbl}: ${r.result?.downloaded?.join(", ") || "concluído"}`;
+    renderList(); renderWorkspace();
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "⬇ Baixar Artes e Manual"; }
+  }
+}
+
+let AC_TIMER = null;
+function bindAutocomplete(inputId, menuId, onPick) {
+  const inp = document.getElementById(inputId);
+  const menu = document.getElementById(menuId);
+  if (!inp || !menu) return;
+  inp.addEventListener("input", () => {
+    clearTimeout(AC_TIMER);
+    const val = inp.value.trim();
+    if (val.length < 2) { menu.classList.remove("open"); menu.innerHTML = ""; return; }
+    AC_TIMER = setTimeout(async () => {
+      const r = await api(`/api/search-games?q=${encodeURIComponent(val)}`);
+      const items = r.results || [];
+      if (!items.length) { menu.classList.remove("open"); menu.innerHTML = ""; return; }
+      menu.innerHTML = items.map((it, idx) => {
+        const sub = [it.release_year, it.matched_alt ? `alt: ${it.matched_alt}` : ""].filter(Boolean).join(" · ");
+        return `<div class="ac-item" data-idx="${idx}"><div><strong>${esc(it.name)}</strong>${sub ? `<small>${esc(sub)}</small>` : ""}</div><span class="ac-arts">${t("artsCount", { n: it.art_count })}</span></div>`;
+      }).join("");
+      menu.querySelectorAll(".ac-item").forEach(el => {
+        el.addEventListener("mousedown", (ev) => {
+          ev.preventDefault();
+          const picked = items[Number(el.dataset.idx)];
+          inp.value = picked.name;
+          menu.classList.remove("open");
+          onPick(picked.name);
+        });
+      });
+      menu.classList.add("open");
+    }, 150);
+  });
+  inp.addEventListener("blur", () => setTimeout(() => menu.classList.remove("open"), 180));
+}
+
+function openTitleMatchModal(gid) {
+  if (!DB_STATS.ready) { alert("Atualize o banco em Ferramentas primeiro."); return; }
+  const g = GAMES.find(x => x.game_id === gid);
+  openModal(`${t("linkTitleHead")} — ${g ? g.title : gid}`, `
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">${t("linkTitleDesc")}</p>
+    <div class="picker-search">
+      <div class="ac-wrap">
+        <input id="matchQ" value="${escAttr(g ? g.title : '')}" placeholder="${escAttr(t("linkTitlePh"))}" autocomplete="off" />
+        <div class="ac-menu" id="matchAc"></div>
+      </div>
+      <button class="btn btn-primary" onclick="applyTitleMatch('${gid}')">${t("linkTitleBtn")}</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted)">${t("linkTitleTip")}</div>
+  `);
+  bindAutocomplete("matchQ", "matchAc", (name) => {
+    document.getElementById("matchQ").value = name;
+  });
+  setTimeout(() => {
+    const el = document.getElementById("matchQ");
+    if (el) { el.focus(); el.select(); el.dispatchEvent(new Event("input")); }
+  }, 50);
+}
+
+function applyTitleMatch(gid) {
+  const q = (document.getElementById("matchQ")?.value || "").trim();
+  if (!q) return;
+  closeModal();
+  downloadOne(gid, q);
+}
+
+async function openPicker(gid, slot, customQ = null) {
+  if (!DB_STATS.ready) { alert("Atualize o banco em Ferramentas primeiro."); return; }
+  const g = GAMES.find(x => x.game_id === gid);
+  const q = customQ !== null ? customQ : (g ? g.title : gid);
+  openModal(`${t("pickTitle", { slot: slotLabel(slot) })} — ${g ? g.title : gid}`, `<p style="color:var(--muted)">...</p>`);
+  const r = await api(`/api/game/${encodeURIComponent(gid)}/candidates?q=${encodeURIComponent(q)}&slot=${encodeURIComponent(slot)}`);
+
+  const searchBar = `
+    <div class="picker-search">
+      <div class="ac-wrap">
+        <input id="pickQ" value="${escAttr(r.query)}" placeholder="${escAttr(t("pickPh"))}" autocomplete="off" onkeydown="if(event.key==='Enter')openPicker('${gid}','${slot}',this.value)" />
+        <div class="ac-menu" id="pickAc"></div>
+      </div>
+      <button class="btn btn-sm" onclick="openPicker('${gid}','${slot}',document.getElementById('pickQ').value)">${t("searchBtn")}</button>
+      <button class="btn btn-sm" style="color:var(--teal)" onclick="triggerLocalUpload('${gid}','${slot}',true)">${t("fromPcBtn")}</button>
+    </div>`;
+
+  if (slot === "MANUAL") {
+    const mans = r.manuals || [];
+    const rows = mans.length
+      ? mans.map(m => {
+          const src = m.source || "VideoGameManual";
+          let srcStyle = "background:rgba(45,212,191,.15);color:#2dd4bf;border:1px solid rgba(45,212,191,.35)";
+          if (src === "Archive.org") srcStyle = "background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.35)";
+          else if (src === "GamesDatabase") srcStyle = "background:rgba(99,102,241,.2);color:#a5b4fc;border:1px solid rgba(99,102,241,.4)";
+          const srcBadge = `<span style="font-size:10px;padding:2px 6px;border-radius:999px;font-weight:700;margin-right:6px;${srcStyle}">${esc(src)}</span>`;
+          const altNote = m.matched_as ? ` · via "${esc(m.matched_as)}"` : "";
+          return `<div class="manual-row"><div><strong>${esc(m.title)}</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${srcBadge}${esc(m.region)}${altNote} · ${t("autoConvPs2")}</div></div><button class="btn btn-sm btn-primary" onclick="pickUrl('${gid}','MANUAL','${escAttr(m.url)}')">${t("dlPdfBtn")}</button></div>`;
+        }).join("")
+      : `<p style="color:var(--muted)">Nenhum manual encontrado no VideoGameManual, GamesDatabase ou Archive.org para "${esc(r.query)}".</p>`;
+    document.getElementById("modalBody").innerHTML = searchBar + rows;
+  } else {
+    const cands = r.launchbox?.candidates?.[slot] || [];
+    const grid = cands.length
+      ? `<div class="cand-grid">` + cands.slice(0, 24).map(c => `<div class="cand" onclick="pickUrl('${gid}','${slot}','${escAttr(c.url)}')"><img loading="lazy" src="/api/proxy-thumb?url=${encodeURIComponent(c.url)}" /><small>${esc(c.region)}</small></div>`).join("") + `</div>`
+      : `<p style="color:var(--muted)">Nenhuma imagem encontrada para "${esc(r.query)}".</p>`;
+    document.getElementById("modalBody").innerHTML = searchBar + grid;
+  }
+  bindAutocomplete("pickQ", "pickAc", (name) => openPicker(gid, slot, name));
+}
+
+function triggerLocalUpload(gid, slot, fromModal = false) {
+  const inp = document.getElementById("manualFileIn");
+  inp.value = "";
+  inp.accept = slot === "MANUAL" ? ".pdf,application/pdf" : "image/png,image/jpeg,image/webp,image/bmp,.png,.jpg,.jpeg,.webp,.bmp";
+  inp.onchange = async () => {
+    const file = inp.files && inp.files[0];
+    if (!file) return;
+    if (fromModal) {
+      document.getElementById("modalBody").innerHTML = `<p style="color:var(--teal)">Importando e convertendo ${esc(file.name)} para o padrão Ouroboros PS2...</p>`;
+    }
+    document.getElementById("statusText").textContent = `Importando ${file.name} para ${gid} (${slot})...`;
+    try {
+      const resp = await fetch(`/api/game/${encodeURIComponent(gid)}/upload-art?slot=${encodeURIComponent(slot)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: file,
+      });
+      const r = await resp.json();
+      if (r.ok) {
+        BUST = Date.now();
+        const i = GAMES.findIndex(x => x.game_id === gid);
+        if (i >= 0 && r.game) GAMES[i] = r.game;
+        if (fromModal) closeModal();
+        renderList(); renderWorkspace();
+        document.getElementById("statusText").textContent = `${gid}: ${slot} importado do PC com sucesso!`;
+      } else {
+        const err = r.error || "Falha ao importar arquivo.";
+        document.getElementById("statusText").textContent = "Erro: " + err;
+        if (fromModal) document.getElementById("modalBody").innerHTML = `<p style="color:#ff828b">Erro: ${esc(err)}</p>`;
+        else alert("Erro: " + err);
+      }
+    } catch (e) {
+      document.getElementById("statusText").textContent = "Erro ao enviar arquivo local.";
+    }
+  };
+  inp.click();
+}
+
+async function pickUrl(gid, slot, url) {
+  document.getElementById("modalBody").innerHTML = `<p style="color:var(--teal)">Baixando e otimizando ${slot === 'MANUAL' ? 'manual PDF para PS2' : slot}... aguarde.</p>`;
+  const r = await api(`/api/game/${encodeURIComponent(gid)}/set-art`, {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ slot, url })
+  });
+  if (r.ok) {
+    BUST = Date.now();
+    const i = GAMES.findIndex(x => x.game_id === gid);
+    if (i >= 0 && r.game) GAMES[i] = r.game;
+    closeModal(); renderList(); renderWorkspace();
+    document.getElementById("statusText").textContent = `${gid}: ${slot} salvo!`;
+  } else {
+    document.getElementById("modalBody").innerHTML = `<p style="color:#ff828b">Erro: ${esc(r.error)}</p>`;
+  }
+}
+
+async function delArt(gid, slot) {
+  const r = await api(`/api/game/${encodeURIComponent(gid)}/delete-art`, {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ slot })
+  });
+  if (r.ok && r.game) {
+    BUST = Date.now();
+    const i = GAMES.findIndex(x => x.game_id === gid);
+    if (i >= 0) GAMES[i] = r.game;
+    renderList(); renderWorkspace();
+  }
+}
+
+function viewPdf(fn) {
+  openModal(`Manual — ${fn}`, `<iframe class="pdf-frame" src="/api/local-art/${encodeURIComponent(fn)}?t=${Date.now()}"></iframe>`);
+}
+
+async function startBatchQuick() {
+  if (!DB_STATS.ready) { alert("Atualize o banco em Ferramentas primeiro."); return; }
+  if (!GAMES.length) { alert("Nenhum jogo encontrado na pasta."); return; }
+  openModal(`Baixar Mídias de Todos (${GAMES.length} jogos)`, `
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Baixa automaticamente todas as artes faltantes do LaunchBox (com fallback para Screenshot Title/Gameplay no BG) e converte os manuais PDF do VideoGameManual — com fallback automático no Internet Archive (archive.org) — para PS2.</p>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:16px">
+      <input type="checkbox" id="chkForceAll" /> Re-baixar mesmo arquivos que já existem
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-primary" onclick="runBatch()">Iniciar agora</button>
+    </div>
+  `);
+}
+
+async function runBatch() {
+  const force = document.getElementById("chkForceAll").checked;
+  closeModal();
+  await api("/api/batch/download", {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ force })
+  });
+  pollTask();
+}
+
+function openToolsModal() {
+  openModal("Ferramentas e Configurações", `
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="cfg-f">
+        <label>Qualidade das imagens salvas em ART/</label>
+        <select id="tProf" onchange="saveProf(this.value)">
+          <option value="ps2" ${SETTINGS.profile !== 'hd' ? 'selected' : ''}>PS2 Otimizado (Rápido no USB/SMB)</option>
+          <option value="hd" ${SETTINGS.profile === 'hd' ? 'selected' : ''}>HD 720p (Mais nítido no PCSX2)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--card);border-radius:10px;border:1px solid var(--border)">
+        <div><strong>Organizar Pastas OPL / Ouroboros</strong><div style="font-size:12px;color:var(--muted)">Cria DVD/, CD/, ART/, CFG/, VMC/ e opcionalmente renomeia com Game ID</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" onclick="doOrganize(false)">Só Pastas</button>
+          <button class="btn btn-sm btn-primary" onclick="doOrganize(true)">Pastas + Renomear</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--card);border-radius:10px;border:1px solid var(--border)">
+        <div><strong>Atualizar Banco LaunchBox + VideoGameManual</strong><div style="font-size:12px;color:var(--muted)">Re-indexa catálogo PS2 do LaunchBox e manuais de videogamemanual.com/PS2/</div></div>
+        <button class="btn btn-sm" style="color:var(--teal)" onclick="closeModal();updateDb()">Atualizar</button>
+      </div>
+    </div>
+  `);
+}
+
+async function saveProf(v) {
+  SETTINGS.profile = v;
+  await api("/api/settings", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ profile: v }) });
+}
+
+async function doOrganize(ren) {
+  const r = await api("/api/organize", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ rename_files: ren }) });
+  closeModal();
+  if (r.ok) {
+    GAMES = r.games || [];
+    renderList(); renderWorkspace();
+    document.getElementById("statusText").textContent = `Organizado! Pastas criadas: ${r.result.created_folders.length} · Renomeados: ${r.result.renamed.length}`;
+  }
+}
+
+async function updateDb() {
+  await api("/api/db/update", { method: "POST" });
+  pollTask();
+}
+
+async function openCfgModal(gid) {
+  const r = await api(`/api/game/${encodeURIComponent(gid)}/cfg`);
+  const c = r.cfg || {};
+  openModal(`Info / CFG — ${gid}`, `
+    <div class="cfg-grid">
+      <div class="cfg-f full"><label>Título</label><input id="cT" value="${escAttr(c.Title || '')}" /></div>
+      <div class="cfg-f"><label>Gênero</label><input id="cG" value="${escAttr(c.Genre || '')}" /></div>
+      <div class="cfg-f"><label>Desenvolvedora</label><input id="cD" value="${escAttr(c.Developer || '')}" /></div>
+      <div class="cfg-f"><label>Ano</label><input id="cR" value="${escAttr(c.Release || '')}" /></div>
+      <div class="cfg-f"><label>Jogadores</label><input id="cP" value="${escAttr(c.Players || '')}" /></div>
+      <div class="cfg-f full"><label>Descrição</label><textarea id="cDe" rows="3">${esc(c.Description || '')}</textarea></div>
+    </div>
+    <div style="margin-top:14px;display:flex;justify-content:flex-end">
+      <button class="btn btn-primary" onclick="saveCfg('${gid}')">Salvar CFG</button>
+    </div>
+  `);
+}
+
+async function saveCfg(gid) {
+  await api(`/api/game/${encodeURIComponent(gid)}/cfg`, {
+    method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ cfg: {
+      Title: document.getElementById("cT").value,
+      Genre: document.getElementById("cG").value,
+      Developer: document.getElementById("cD").value,
+      Release: document.getElementById("cR").value,
+      Players: document.getElementById("cP").value,
+      Description: document.getElementById("cDe").value,
+    }})
+  });
+  closeModal();
+  document.getElementById("statusText").textContent = `CFG/${gid}.cfg salvo!`;
+}
+
+async function cancelTask() { await api("/api/task/cancel", { method: "POST" }); }
+
+function pollTask() {
+  if (TASK_POLL) clearInterval(TASK_POLL);
+  document.getElementById("progBox").classList.add("show");
+  document.getElementById("btnCancel").style.display = "inline-flex";
+  TASK_POLL = setInterval(async () => {
+    const t = await api("/api/task");
+    document.getElementById("statusText").textContent = t.message || "Processando...";
+    document.getElementById("progBar").style.width = (t.pct || 0) + "%";
+    if (!t.running) {
+      clearInterval(TASK_POLL); TASK_POLL = null;
+      document.getElementById("progBox").classList.remove("show");
+      document.getElementById("btnCancel").style.display = "none";
+      const st = await api("/api/status");
+      DB_STATS = st.db || {};
+      updateDbSummary();
+      await loadGames(true);
+    }
+  }, 750);
+}
+
+function openModal(t, h) { document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = h; document.getElementById("modalBg").classList.add("open"); }
+function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function escAttr(s) { return esc(s).replace(/'/g, "&#39;"); }
+
+init();
+</script>
+</body>
+</html>
