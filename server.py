@@ -7,7 +7,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from core.databases import (
-    autocomplete_ps2_games,
+    autocomplete_games,
     get_db_stats,
     init_db,
     search_all_manuals_for_game,
@@ -147,9 +147,10 @@ def download_single_game_all(game, slots, custom_query="", force=False):
     art_dir = os.path.join(root_dir, "ART")
     profile = STATE.settings.get("profile", "ps2")
     conv_pdf = STATE.settings.get("convert_pdf_ps2", True)
+    platform = game.get("platform", "ps2")
     q = custom_query.strip() or game["title"]
 
-    lb = search_launchbox_game(DB_PATH, q)
+    lb = search_launchbox_game(DB_PATH, q, platform=platform)
 
     downloaded = []
     errors = []
@@ -163,7 +164,7 @@ def download_single_game_all(game, slots, custom_query="", force=False):
                 continue
             if cands.get(slot):
                 try:
-                    download_art_image(cands[slot][0]["url"], art_dir, game["game_id"], slot, profile=profile)
+                    download_art_image(cands[slot][0]["url"], art_dir, game["game_id"], slot, profile=profile, platform=platform)
                     downloaded.append(slot)
                 except Exception as e:
                     errors.append(f"{slot}: {e}")
@@ -176,14 +177,14 @@ def download_single_game_all(game, slots, custom_query="", force=False):
                     "Developer": lb.get("developer", ""),
                     "Release": lb.get("release_year", ""),
                     "Description": (lb.get("overview") or "")[:240],
-                    "Media": game["media"],
+                    "Media": "PS1" if platform == "ps1" else game["media"],
                     "Format": game["format"],
                 })
             except Exception:
                 pass
 
     if "MANUAL" in slots and (force or "MANUAL" not in game["art"]):
-        mans = search_all_manuals_for_game(DB_PATH, q, lb=lb, stop_on_first_good=True)
+        mans = search_all_manuals_for_game(DB_PATH, q, lb=lb, stop_on_first_good=True, platform=platform)
         manual_pick = mans[0] if (mans and mans[0].get("score", 0) >= 0.72) else None
         if manual_pick:
             try:
@@ -196,10 +197,12 @@ def download_single_game_all(game, slots, custom_query="", force=False):
     return {"downloaded": downloaded, "errors": errors, "matched": lb.get("name", "")}
 
 
-def run_batch_download_thread(slots, force):
+def run_batch_download_thread(slots, force, platform_filter="all"):
     STATE.task["logs"] = []
     STATE.task["cancel"] = False
     games = STATE.rescan()
+    if platform_filter in ("ps1", "ps2"):
+        games = [g for g in games if g.get("platform", "ps2") == platform_filter]
     total = len(games)
     if total == 0:
         STATE.set_task(False, "batch", 100, "Nenhum jogo encontrado na pasta.")
@@ -211,10 +214,11 @@ def run_batch_download_thread(slots, force):
             STATE.set_task(False, "batch", int((idx / total) * 100), "Download em lote cancelado.", "[CANCELADO]")
             return
         pct = int((idx / total) * 100)
-        STATE.set_task(True, "batch", pct, f"[{idx+1}/{total}] {g['title']} ({g['game_id']})...")
+        ptag = g.get("platform", "ps2").upper()
+        STATE.set_task(True, "batch", pct, f"[{idx+1}/{total}] [{ptag}] {g['title']} ({g['game_id']})...")
         res = download_single_game_all(g, slots, force=force)
         got = ", ".join(res["downloaded"]) if res["downloaded"] else "sem novidades"
-        line = f"[{idx+1}/{total}] {g['game_id']} · {g['title']}: {got}"
+        line = f"[{idx+1}/{total}] [{ptag}] {g['game_id']} · {g['title']}: {got}"
         if res["errors"]:
             line += " | erros: " + "; ".join(res["errors"][:2])
         STATE.set_task(True, "batch", int(((idx + 1) / total) * 100), line, line)
@@ -302,7 +306,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/search-games":
             q = qs.get("q", [""])[0].strip()
-            self._send_json({"query": q, "results": autocomplete_ps2_games(DB_PATH, q, limit=12)})
+            plat = qs.get("platform", ["ps2"])[0].strip().lower()
+            self._send_json({"query": q, "platform": plat, "results": autocomplete_games(DB_PATH, q, platform=plat, limit=12)})
             return
 
         if path.startswith("/api/game/") and path.endswith("/candidates"):
@@ -310,11 +315,12 @@ class Handler(BaseHTTPRequestHandler):
             g = STATE.find_game(gid)
             q = qs.get("q", [""])[0].strip() or (g["title"] if g else gid)
             slot = qs.get("slot", [""])[0].upper()
-            lb = search_launchbox_game(DB_PATH, q)
+            plat = qs.get("platform", [""])[0].strip().lower() or (g.get("platform", "ps2") if g else "ps2")
+            lb = search_launchbox_game(DB_PATH, q, platform=plat)
             manuals = []
             if slot in ("", "MANUAL"):
-                manuals = search_all_manuals_for_game(DB_PATH, q, lb=lb, stop_on_first_good=False)
-            self._send_json({"query": q, "launchbox": lb if slot != "MANUAL" else {}, "manuals": manuals})
+                manuals = search_all_manuals_for_game(DB_PATH, q, lb=lb, stop_on_first_good=False, platform=plat)
+            self._send_json({"query": q, "platform": plat, "launchbox": lb if slot != "MANUAL" else {}, "manuals": manuals})
             return
 
         if path.startswith("/api/game/") and path.endswith("/cfg"):
@@ -369,6 +375,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/game/") and path.endswith("/upload-art"):
             gid = urllib.parse.unquote(path[len("/api/game/") : -len("/upload-art")])
             slot = qs.get("slot", [""])[0].upper()
+            g = STATE.find_game(gid)
+            plat = qs.get("platform", [""])[0].strip().lower() or (g.get("platform", "ps2") if g else "ps2")
             art_dir = os.path.join(STATE.settings.get("root_dir", ""), "ART")
             n = int(self.headers.get("Content-Length") or 0)
             if n <= 0:
@@ -379,7 +387,7 @@ class Handler(BaseHTTPRequestHandler):
                 if slot == "MANUAL":
                     res = save_manual_pdf_bytes(raw, art_dir, gid, convert_for_ps2=STATE.settings.get("convert_pdf_ps2", True))
                 else:
-                    out = save_art_image_bytes(raw, art_dir, gid, slot, profile=STATE.settings.get("profile", "ps2"))
+                    out = save_art_image_bytes(raw, art_dir, gid, slot, profile=STATE.settings.get("profile", "ps2"), platform=plat)
                     res = {"path": out}
                 STATE.rescan()
                 self._send_json({"ok": True, "result": res, "game": STATE.find_game(gid)})
@@ -479,11 +487,26 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "result": res, "games": STATE.games})
             return
 
+        if path == "/api/open-art-dir":
+            rd = STATE.settings.get("root_dir", "")
+            art_dir = os.path.join(rd, "ART") if rd else ""
+            if art_dir:
+                os.makedirs(art_dir, exist_ok=True)
+                try:
+                    os.startfile(art_dir)
+                    self._send_json({"ok": True, "path": art_dir})
+                except Exception as e:
+                    self._send_json({"ok": False, "error": str(e)}, 500)
+            else:
+                self._send_json({"ok": False, "error": "No folder selected."}, 400)
+            return
+
         if path == "/api/batch/download":
             if not STATE.task["running"]:
                 slots = body.get("slots") or ["BG", "LGO", "COV", "COV2", "LAB", "ICO", "SCR", "SCR2", "MANUAL"]
                 force = bool(body.get("force", False))
-                threading.Thread(target=run_batch_download_thread, args=(slots, force), daemon=True).start()
+                plat_filter = str(body.get("platform", "all")).strip().lower()
+                threading.Thread(target=run_batch_download_thread, args=(slots, force, plat_filter), daemon=True).start()
             self._send_json({"ok": True})
             return
 
@@ -503,12 +526,14 @@ class Handler(BaseHTTPRequestHandler):
             gid = urllib.parse.unquote(path[len("/api/game/") : -len("/set-art")])
             slot = body.get("slot", "").upper()
             url = body.get("url", "")
+            g = STATE.find_game(gid)
+            plat = str(body.get("platform") or (g.get("platform", "ps2") if g else "ps2")).strip().lower()
             art_dir = os.path.join(STATE.settings.get("root_dir", ""), "ART")
             try:
                 if slot == "MANUAL":
                     res = download_manual_pdf(url, art_dir, gid, convert_for_ps2=STATE.settings.get("convert_pdf_ps2", True))
                 else:
-                    out = download_art_image(url, art_dir, gid, slot, profile=STATE.settings.get("profile", "ps2"))
+                    out = download_art_image(url, art_dir, gid, slot, profile=STATE.settings.get("profile", "ps2"), platform=plat)
                     res = {"path": out}
                 STATE.rescan()
                 self._send_json({"ok": True, "result": res, "game": STATE.find_game(gid)})

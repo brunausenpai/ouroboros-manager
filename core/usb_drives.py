@@ -8,27 +8,38 @@ import sys
 OPL_FOLDERS = ["DVD", "CD", "ART", "CFG", "VMC", "THM", "CHT", "APPS", "POPS"]
 
 
-def _count_ps2_games_quick(root_dir: str) -> int:
-    cnt = 0
+def _count_games_quick(root_dir: str) -> dict:
+    ps2 = 0
+    ps1 = 0
     for sub in ("DVD", "CD"):
         d = os.path.join(root_dir, sub)
         if os.path.isdir(d):
             try:
                 for fn in os.listdir(d):
                     if fn.lower().endswith((".iso", ".zso")):
-                        cnt += 1
+                        ps2 += 1
             except Exception:
                 pass
-    return cnt
+    pops_dir = os.path.join(root_dir, "POPS")
+    if os.path.isdir(pops_dir):
+        try:
+            for fn in os.listdir(pops_dir):
+                if fn.lower().endswith(".vcd"):
+                    ps1 += 1
+        except Exception:
+            pass
+    return {"ps2": ps2, "ps1": ps1, "total": ps2 + ps1}
 
 
 def _check_opl_status(root_dir: str) -> dict:
-    existing = [f for f in ("DVD", "CD", "ART", "CFG") if os.path.isdir(os.path.join(root_dir, f))]
-    games = _count_ps2_games_quick(root_dir)
+    existing = [f for f in ("DVD", "CD", "POPS", "ART", "CFG") if os.path.isdir(os.path.join(root_dir, f))]
+    counts = _count_games_quick(root_dir)
     return {
-        "has_opl": len(existing) >= 2 or ("DVD" in existing) or ("ART" in existing),
+        "has_opl": len(existing) >= 2 or ("DVD" in existing) or ("POPS" in existing) or ("ART" in existing),
         "opl_folders": existing,
-        "game_count": games,
+        "game_count": counts["total"],
+        "ps2_count": counts["ps2"],
+        "ps1_count": counts["ps1"],
     }
 
 
@@ -112,6 +123,8 @@ $out | ConvertTo-Json -Compress
                     "has_opl": opl["has_opl"],
                     "opl_folders": opl["opl_folders"],
                     "game_count": opl["game_count"],
+                    "ps2_count": opl["ps2_count"],
+                    "ps1_count": opl["ps1_count"],
                 })
     except Exception:
         pass
@@ -152,6 +165,8 @@ $out | ConvertTo-Json -Compress
                     "has_opl": opl["has_opl"],
                     "opl_folders": opl["opl_folders"],
                     "game_count": opl["game_count"],
+                    "ps2_count": opl["ps2_count"],
+                    "ps1_count": opl["ps1_count"],
                 })
             except Exception:
                 continue

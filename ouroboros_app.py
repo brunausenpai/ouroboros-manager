@@ -93,7 +93,7 @@ def main():
     t.start()
 
     url = f"http://127.0.0.1:{port}"
-    title = "Ouroboros Manager — PS2"
+    title = "Ouroboros Manager — PS2 & PS1"
     ico_path = os.path.join(BUNDLE_DIR, "assets", "ouroboros.ico")
 
     # Prefer native Win32 WebView2 window via pywebview

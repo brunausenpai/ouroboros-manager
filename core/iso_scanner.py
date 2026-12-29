@@ -2,9 +2,16 @@ import os
 import re
 import struct
 
-BOOT2_RE = re.compile(rb"BOOT2\s*=\s*cdrom0:[\\/](?:[^;\r\n]*[\\/])?([A-Z0-9]{4}_[0-9]{3}\.[0-9]{2})", re.IGNORECASE)
-GAME_ID_RE = re.compile(rb"(?:^|[^A-Z0-9_])((?:S[LC]|P[BAC]|T[CL])[A-Z]{2}_[0-9]{3}\.[0-9]{2})(?:[^0-9]|$)")
+BOOT2_RE = re.compile(rb"BOOT2?\s*=\s*cdrom0?:[\\/](?:[^;\r\n]*[\\/])?([A-Z0-9]{3,4}_[0-9]{3}\.[0-9]{2})", re.IGNORECASE)
+GAME_ID_RE = re.compile(rb"(?:^|[^A-Z0-9_])((?:S[LC]|P[BAC]|T[CL]|ES|SI)[A-Z]{2}_[0-9]{3}\.[0-9]{2})(?:[^0-9]|$)")
+PS1_GAME_ID_RE = re.compile(
+    rb"(?:^|[^A-Z0-9_])((?:SLUS|SCUS|SLES|SCES|SLPS|SLPM|SCPS|PAPX|PCPX|PBPX|ESPM|SIPS|SCED|SLED)_[0-9]{3}\.[0-9]{2})(?:[^0-9]|$)",
+    re.IGNORECASE,
+)
 FNAME_ID_RE = re.compile(r"^([A-Z]{4}_[0-9]{3}\.[0-9]{2})[.\s_-]+(.+)$", re.IGNORECASE)
+
+VCD_HEADER_SIZE = 0x100000  # 1 MiB POPStarter VCD header
+VCD_SECTOR_SIZE = 2352      # Raw CD-ROM sector size inside VCD
 
 ART_SLOTS = {
     "BG":   ["png", "jpg", "jpeg"],
@@ -158,6 +165,91 @@ def extract_game_id_from_file(path: str) -> str:
     return ""
 
 
+def _read_vcd_logical_range(f, offset: int, length: int, data_offset: int) -> bytes:
+    """Read logical 2048-byte ISO9660 sectors from a POPStarter .VCD (1 MiB header + 2352-byte raw CD sectors)."""
+    if length <= 0:
+        return b""
+    out = bytearray()
+    cur = offset
+    end = offset + length
+    while cur < end:
+        lba = cur // 2048
+        in_sec = cur % 2048
+        take = min(end - cur, 2048 - in_sec)
+        phys = VCD_HEADER_SIZE + lba * VCD_SECTOR_SIZE + data_offset + in_sec
+        f.seek(phys)
+        chunk = f.read(take)
+        if not chunk:
+            break
+        out.extend(chunk)
+        cur += len(chunk)
+    return bytes(out)
+
+
+def extract_ps1_game_id_from_vcd(path: str) -> str:
+    """Extract exact PS1 Disc Serial (e.g. SLUS_005.94) from a POPStarter .VCD image."""
+    try:
+        fsize = os.path.getsize(path)
+        if fsize < VCD_HEADER_SIZE + 17 * VCD_SECTOR_SIZE:
+            return ""
+        with open(path, "rb") as f:
+            # 1. Exact ISO9660 SYSTEM.CNF lookup (Mode 2 Form 1 = +24, Mode 1 = +16)
+            for data_off in (24, 16):
+                pvd = _read_vcd_logical_range(f, 16 * 2048, 2048, data_off)
+                if len(pvd) >= 6 and pvd[1:6] == b"CD001":
+                    gid = _extract_id_from_iso9660(
+                        lambda off, ln, _do=data_off: _read_vcd_logical_range(f, off, ln, _do)
+                    )
+                    if gid:
+                        return gid
+                    break
+            # 2. Fast raw probe around 0x109300 (matches Ouroboros Loader popssupport.c)
+            f.seek(0x109300)
+            chunk = f.read(256 * 1024)
+            m = BOOT2_RE.search(chunk) or PS1_GAME_ID_RE.search(chunk)
+            if m:
+                return m.group(1).decode("ascii", "ignore").upper()
+    except Exception:
+        pass
+    return ""
+
+
+def _read_pops_ids_cfg(pops_dir: str) -> dict:
+    """Read optional POPS/pops_ids.cfg cache created by Ouroboros Loader."""
+    cfg_path = os.path.join(pops_dir, "pops_ids.cfg")
+    cache = {}
+    if not os.path.isfile(cfg_path):
+        return cache
+    try:
+        with open(cfg_path, "r", encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k = k.strip()
+                v = v.strip().upper()
+                if k and re.match(r"^[A-Z]{4}_[0-9]{3}\.[0-9]{2}$", v):
+                    cache[k] = v
+    except Exception:
+        pass
+    return cache
+
+
+def _write_pops_ids_cfg(pops_dir: str, mapping: dict):
+    if not mapping or not os.path.isdir(pops_dir):
+        return
+    cfg_path = os.path.join(pops_dir, "pops_ids.cfg")
+    existing = _read_pops_ids_cfg(pops_dir)
+    existing.update(mapping)
+    try:
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            for k, v in sorted(existing.items()):
+                f.write(f"{k}={v}\n")
+    except Exception:
+        pass
+
+
 def clean_title_from_filename(filename: str):
     base = os.path.splitext(filename)[0].strip()
     m = FNAME_ID_RE.match(base)
@@ -186,7 +278,20 @@ def find_existing_art(art_dir: str, game_id: str) -> dict:
     return found
 
 
+_GAME_ID_CACHE = {}
+
+
+def _cached_extract_game_id(path: str, size_bytes: int, mtime_ns: int, is_vcd: bool = False) -> str:
+    key = (path, size_bytes, mtime_ns, is_vcd)
+    if key in _GAME_ID_CACHE:
+        return _GAME_ID_CACHE[key]
+    gid = extract_ps1_game_id_from_vcd(path) if is_vcd else extract_game_id_from_file(path)
+    _GAME_ID_CACHE[key] = gid
+    return gid
+
+
 def scan_ps2_folder(root_dir: str) -> list:
+    """Scan PS2 (DVD/, CD/) and PS1 POPS (POPS/*.VCD) games in an OPL/Ouroboros root folder."""
     games = []
     if not root_dir or not os.path.isdir(root_dir):
         return games
@@ -194,6 +299,7 @@ def scan_ps2_folder(root_dir: str) -> list:
     art_dir = os.path.join(root_dir, "ART")
     cfg_dir = os.path.join(root_dir, "CFG")
 
+    # 1. PlayStation 2 games (DVD/, CD/)
     for sub in ("DVD", "CD"):
         sub_path = os.path.join(root_dir, sub)
         if not os.path.isdir(sub_path):
@@ -206,17 +312,19 @@ def scan_ps2_folder(root_dir: str) -> list:
             if not os.path.isfile(full_path):
                 continue
 
+            st = os.stat(full_path)
+            size_bytes = st.st_size
             fname_id, title = clean_title_from_filename(fn)
-            game_id = fname_id or extract_game_id_from_file(full_path)
+            game_id = fname_id or _cached_extract_game_id(full_path, size_bytes, st.st_mtime_ns, is_vcd=False)
             if not game_id:
                 game_id = re.sub(r"[^A-Z0-9]+", "_", title.upper())[:14]
 
-            size_bytes = os.path.getsize(full_path)
             art_map = find_existing_art(art_dir, game_id)
             cfg_exists = os.path.isfile(os.path.join(cfg_dir, f"{game_id}.cfg"))
 
             games.append({
                 "game_id": game_id,
+                "platform": "ps2",
                 "title": title,
                 "filename": fn,
                 "rel_path": f"{sub}/{fn}",
@@ -229,29 +337,80 @@ def scan_ps2_folder(root_dir: str) -> list:
                 "has_cfg": cfg_exists,
             })
 
-    games.sort(key=lambda g: g["title"].lower())
+    # 2. PlayStation 1 games (POPS/*.VCD — Ouroboros Loader POPS support)
+    pops_path = os.path.join(root_dir, "POPS")
+    if os.path.isdir(pops_path):
+        pops_cfg_ids = _read_pops_ids_cfg(pops_path)
+        for fn in sorted(os.listdir(pops_path)):
+            ext = os.path.splitext(fn)[1].lower()
+            if ext != ".vcd":
+                continue
+            full_path = os.path.join(pops_path, fn)
+            if not os.path.isfile(full_path):
+                continue
+
+            st = os.stat(full_path)
+            size_bytes = st.st_size
+            stem = os.path.splitext(fn)[0]
+            fname_id, title = clean_title_from_filename(fn)
+            cached_cfg_id = pops_cfg_ids.get(stem[:31]) or pops_cfg_ids.get(stem) or ""
+            game_id = (
+                fname_id
+                or _cached_extract_game_id(full_path, size_bytes, st.st_mtime_ns, is_vcd=True)
+                or cached_cfg_id
+            )
+            if not game_id:
+                game_id = stem
+
+            art_map = find_existing_art(art_dir, game_id)
+            cfg_exists = os.path.isfile(os.path.join(cfg_dir, f"{game_id}.cfg"))
+
+            games.append({
+                "game_id": game_id,
+                "platform": "ps1",
+                "title": title,
+                "filename": fn,
+                "rel_path": f"POPS/{fn}",
+                "full_path": full_path,
+                "media": "POPS",
+                "format": "VCD",
+                "size_mb": round(size_bytes / (1024 * 1024), 1),
+                "has_id_prefix": bool(fname_id),
+                "art": art_map,
+                "has_cfg": cfg_exists,
+            })
+
+    games.sort(key=lambda g: (0 if g["platform"] == "ps2" else 1, g["title"].lower()))
     return games
 
 
 def organize_opl_folder(root_dir: str, rename_files: bool = False) -> dict:
     created = []
-    for folder in ("DVD", "CD", "ART", "CFG", "CHT", "VMC", "APPS", "THM"):
+    for folder in ("DVD", "CD", "POPS", "ART", "CFG", "CHT", "VMC", "APPS", "THM"):
         p = os.path.join(root_dir, folder)
         if not os.path.isdir(p):
             os.makedirs(p, exist_ok=True)
             created.append(folder)
 
     renamed = []
-    if rename_files:
-        games = scan_ps2_folder(root_dir)
-        for g in games:
-            if not g["has_id_prefix"] and re.match(r"^[A-Z]{4}_[0-9]{3}\.[0-9]{2}$", g["game_id"]):
-                ext = os.path.splitext(g["filename"])[1].lower()
-                safe_title = re.sub(r'[<>:"/\\|?*]+', "", g["title"]).strip()
-                new_name = f"{g['game_id']}.{safe_title}{ext}"
-                new_path = os.path.join(os.path.dirname(g["full_path"]), new_name)
-                if not os.path.exists(new_path):
-                    os.rename(g["full_path"], new_path)
-                    renamed.append({"from": g["filename"], "to": new_name})
+    pops_ids_to_cache = {}
+    games = scan_ps2_folder(root_dir)
+    for g in games:
+        valid_id = bool(re.match(r"^[A-Z]{4}_[0-9]{3}\.[0-9]{2}$", g["game_id"]))
+        if rename_files and not g["has_id_prefix"] and valid_id:
+            orig_ext = os.path.splitext(g["filename"])[1]
+            ext = ".VCD" if g["platform"] == "ps1" else orig_ext.lower()
+            safe_title = re.sub(r'[<>:"/\\|?*]+', "", g["title"]).strip()
+            new_name = f"{g['game_id']}.{safe_title}{ext}"
+            new_path = os.path.join(os.path.dirname(g["full_path"]), new_name)
+            if not os.path.exists(new_path):
+                os.rename(g["full_path"], new_path)
+                renamed.append({"from": g["filename"], "to": new_name})
+        elif (not rename_files) and g["platform"] == "ps1" and not g["has_id_prefix"] and valid_id:
+            stem = os.path.splitext(g["filename"])[0]
+            pops_ids_to_cache[stem[:31]] = g["game_id"]
+
+    if pops_ids_to_cache:
+        _write_pops_ids_cfg(os.path.join(root_dir, "POPS"), pops_ids_to_cache)
 
     return {"created_folders": created, "renamed": renamed}

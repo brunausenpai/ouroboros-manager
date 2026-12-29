@@ -163,6 +163,40 @@ body {
   overflow: hidden; cursor: pointer; position: relative;
 }
 .mcard-box:hover { border-color: var(--teal); }
+.mcard.dragover { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(63,207,192,.35); background: #141c27; }
+.mcard.dragover .mcard-box { border-color: var(--teal); border-style: solid; }
+.plat-tabs { display: flex; gap: 5px; }
+.p-tab {
+  flex: 1; text-align: center; padding: 6px 6px; border-radius: 8px;
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+  background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+  transition: .12s;
+}
+.p-tab:hover { color: var(--text); border-color: #39425e; }
+.p-tab.active { background: rgba(224,42,54,.16); color: #ff8e96; border-color: rgba(224,42,54,.5); }
+.p-tab.active.ps1 { background: rgba(167,139,250,.16); color: #c4b5fd; border-color: rgba(167,139,250,.55); }
+.p-tab.active.ps2 { background: rgba(56,189,248,.14); color: #7dd3fc; border-color: rgba(56,189,248,.48); }
+.plat-tag {
+  display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 5px;
+  border-radius: 4px; margin-right: 5px; letter-spacing: .03em; vertical-align: middle;
+}
+.plat-tag.ps2 { background: rgba(56,189,248,.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,.35); }
+.plat-tag.ps1 { background: rgba(167,139,250,.18); color: #c4b5fd; border: 1px solid rgba(167,139,250,.45); }
+.side-filters { display: flex; gap: 5px; }
+.f-pill {
+  flex: 1; text-align: center; padding: 5px 6px; border-radius: 8px;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+  background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+  transition: .12s;
+}
+.f-pill:hover { color: var(--text); border-color: #39425e; }
+.f-pill.active { background: rgba(63,207,192,.14); color: var(--teal); border-color: rgba(63,207,192,.45); }
+.slot-checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.slot-chk {
+  display: flex; align-items: center; gap: 6px; padding: 7px 10px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  font-size: 12px; cursor: pointer;
+}
 .mcard-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .mcard-box.bg img { width: 100%; height: 100%; object-fit: cover; }
 .mcard-empty { text-align: center; color: #636d87; font-size: 12px; }
@@ -382,6 +416,16 @@ body {
   <aside class="sidebar">
     <div class="side-top">
       <input id="searchInput" class="search-in" type="text" placeholder="Buscar jogo..." oninput="renderList()" />
+      <div class="plat-tabs" id="platTabs">
+        <button class="p-tab active" id="platAll" onclick="setPlatformFilter('all')">Todos</button>
+        <button class="p-tab ps2" id="platPs2" onclick="setPlatformFilter('ps2')">PS2</button>
+        <button class="p-tab ps1" id="platPs1" onclick="setPlatformFilter('ps1')">PS1</button>
+      </div>
+      <div class="side-filters" id="sideFilters">
+        <button class="f-pill active" id="fltAll" onclick="setFilter('all')">Todos</button>
+        <button class="f-pill" id="fltMiss" onclick="setFilter('missing')">Faltando</button>
+        <button class="f-pill" id="fltNoPdf" onclick="setFilter('nopdf')">Sem PDF</button>
+      </div>
       <div class="side-info">
         <span id="gameCountLbl">0 jogos</span>
         <a href="#" id="lnkRefreshList" style="color:var(--teal);text-decoration:none" onclick="loadGames(true);return false;">↻ Atualizar lista</a>
@@ -480,18 +524,18 @@ let LANG = "pt";
 
 const I18N = {
   pt: {
-    ps2Folder: "Pasta PS2:", drivesBtn: "Discos / USB", folderBtn: "Pasta",
-    downloadAll: "⬇ Baixar Tudo", toolsBtn: "⚙ Ferramentas", searchGame: "Buscar jogo...",
+    ps2Folder: "Pasta OPL:", drivesBtn: "Discos / USB", folderBtn: "Pasta",
+    downloadAll: "⬇ Baixar Tudo", toolsBtn: "⚙ Ferramentas", searchGame: "Buscar jogo PS2 / PS1...",
     games: "jogos", refreshList: "↻ Atualizar lista", ready: "Pronto.", cancel: "Cancelar",
-    close: "Fechar", dsTitle: "Onde estão seus jogos de PS2?",
-    dsSub: "Selecione um pendrive USB pronto para OPL, formate um novo pendrive ou escolha uma pasta SMB / HD.",
+    close: "Fechar", dsTitle: "Onde estão seus jogos de PS2 e PS1?",
+    dsSub: "Selecione um pendrive USB pronto para OPL/POPS, formate um novo pendrive ou escolha uma pasta SMB / HD.",
     refresh: "↻ Atualizar", backToGames: "Voltar aos Jogos",
     dsSecUsb: "Pendrives e Discos USB Conectados", dsSecCustom: "Pasta Personalizada (SMB / Rede / HD Interno)",
     showLocal: "Mostrar discos internos", hideLocal: "Ocultar discos internos",
     dsSmbTitle: "Escolher pasta do computador ou rede SMB",
-    dsSmbSub: "Ideal para servidores SMB (ex: <code>D:\\PS2SMB</code>) ou pastas locais com <code>DVD/</code> e <code>ART/</code>",
+    dsSmbSub: "Ideal para servidores SMB (ex: <code>D:\\PS2SMB</code>) ou pastas locais com <code>DVD/</code>, <code>POPS/</code> e <code>ART/</code>",
     selectFolder: "Selecionar Pasta...",
-    dsFoot: "Estrutura OPL / Ouroboros criada automaticamente: DVD · CD · ART · CFG · VMC · THM · CHT · APPS · POPS",
+    dsFoot: "Estrutura OPL / Ouroboros criada automaticamente: DVD · CD · POPS (PS1) · ART · CFG · VMC · THM · CHT · APPS",
     detectingUsb: "Detectando pendrives conectados...", noneConnected: "Nenhum conectado",
     device1: "dispositivo", deviceN: "dispositivos",
     noUsbTitle: "Nenhum pendrive ou HD USB detectado",
@@ -505,28 +549,45 @@ const I18N = {
     matchTitleBtn: "🔍 Trocar Título", dlArtManual: "⬇ Baixar Artes e Manual", downloading: "Baixando...",
     searchBtn: "Buscar", dlPdfBtn: "Baixar PDF", artsCount: "{n}/6 artes",
     autoConvPs2: "Conversão automática para PS2",
-    linkTitleHead: "Vincular Título PS2", linkTitleDesc: "Se o jogo não foi reconhecido automaticamente, comece a digitar o nome abaixo e escolha o título oficial de PS2 no autocomplete para baixar todas as artes e o manual.",
-    linkTitlePh: "Digite o nome do jogo de PS2...", linkTitleBtn: "⬇ Baixar Mídias",
-    linkTitleTip: "Dica: clique em qualquer sugestão da lista para selecionar o título exato do LaunchBox.",
-    pickTitle: "Escolher {slot}", pickPh: "Digite outro nome (autocomplete PS2)...",
-    dbReady: "Banco pronto: {g} jogos PS2 · {m} manuais PDF",
+    linkTitleHead: "Vincular Título {plat}", linkTitleDesc: "Se o jogo não foi reconhecido automaticamente, comece a digitar o nome abaixo e escolha o título oficial de {plat} no autocomplete para baixar todas as artes e o manual.",
+    linkTitlePh: "Digite o nome do jogo de {plat}...", linkTitleBtn: "⬇ Baixar Mídias",
+    linkTitleTip: "Dica: clique em qualquer sugestão da lista para selecionar o título exato do LaunchBox ({plat}).",
+    pickTitle: "Escolher {slot}", pickPh: "Digite outro nome (autocomplete {plat})...",
+    dbReady: "Banco pronto: {g2} PS2 · {g1} PS1 · {m} manuais PDF",
     dbNotReady: "Banco não indexado — clique em Ferramentas → Atualizar Banco",
     slots: { BG: "Fundo (BG)", LGO: "Clear Logo", COV: "Capa Frente", COV2: "Capa Verso", LAB: "Lombada (Spine)", ICO: "Arte do Disco", SCR: "Screenshot 1 (SCR)", SCR2: "Screenshot 2 (SCR2)", MANUAL: "Manual PDF" },
-    noGamesH2: "Nenhum jogo encontrado", noGamesP: "Coloque seus jogos <code>.iso</code> ou <code>.zso</code> em <b>DVD/</b> ou <b>CD/</b> dentro da pasta selecionada.",
+    noGamesH2: "Nenhum jogo encontrado", noGamesP: "Coloque jogos de PS2 (<code>.iso</code>/<code>.zso</code>) em <b>DVD/</b> ou <b>CD/</b> e jogos de PS1 (<code>.VCD</code>) em <b>POPS/</b>.",
+    fltAll: "Todos", fltMiss: "Faltando", fltNoPdf: "Sem PDF",
+    batchTitle: "Baixar Mídias em Lote ({n} jogos)",
+    batchDesc: "Baixa automaticamente as artes selecionadas do LaunchBox (PNG otimizado — DVD PS2 ou Jewel Case 1:1 para PS1) e converte os manuais PDF (VideoGameManual → GamesDatabase → Archive.org) para o formato nativo do PS2.",
+    batchPlatLbl: "Plataforma:", batchPlatAll: "Todos (PS2 + PS1)", batchPlatPs2: "Somente PS2", batchPlatPs1: "Somente PS1 (POPS)",
+    batchForce: "Re-baixar mesmo arquivos que já existem", batchStart: "Iniciar agora",
+    toolsTitle: "Ferramentas e Configurações",
+    toolsQual: "Qualidade das imagens PNG salvas em ART/",
+    toolsProfPs2: "PS2 Otimizado (Rápido no USB/SMB)", toolsProfHd: "HD 720p (Mais nítido no PCSX2)",
+    toolsOrgTitle: "Organizar Pastas OPL / Ouroboros", toolsOrgSub: "Cria DVD/, CD/, POPS/, ART/, CFG/, VMC/ e opcionalmente renomeia ISOs e VCDs com Game ID",
+    toolsOnlyFolders: "Só Pastas", toolsFoldersRename: "Pastas + Renomear",
+    toolsArtTitle: "Abrir pasta ART/ no Explorador", toolsArtSub: "Visualize diretamente as artes PNG e manuais PDF (PS2 e PS1) do seu pendrive/HD",
+    toolsOpenBtn: "📂 Abrir ART/",
+    toolsDbTitle: "Atualizar Banco LaunchBox + VideoGameManual (PS2 + PS1)", toolsDbSub: "Re-indexa catálogos PS2 e PS1 do LaunchBox e manuais de videogamemanual.com (/PS2 e /ps1)",
+    toolsUpdateBtn: "Atualizar",
+    cfgTitle: "Título", cfgGenre: "Gênero", cfgDev: "Desenvolvedora", cfgYear: "Ano", cfgPlayers: "Jogadores", cfgDesc: "Descrição", cfgSave: "Salvar CFG",
+    dropHint: "Solte arquivo aqui",
+    jewelTag: "Jewel Case 1:1",
   },
   en: {
-    ps2Folder: "PS2 Folder:", drivesBtn: "Drives / USB", folderBtn: "Folder",
-    downloadAll: "⬇ Download All", toolsBtn: "⚙ Tools", searchGame: "Search game...",
+    ps2Folder: "OPL Folder:", drivesBtn: "Drives / USB", folderBtn: "Folder",
+    downloadAll: "⬇ Download All", toolsBtn: "⚙ Tools", searchGame: "Search PS2 / PS1 game...",
     games: "games", refreshList: "↻ Refresh list", ready: "Ready.", cancel: "Cancel",
-    close: "Close", dsTitle: "Where are your PS2 games?",
-    dsSub: "Select an OPL-ready USB drive, format a new flash drive for PS2, or pick a local / SMB folder.",
+    close: "Close", dsTitle: "Where are your PS2 & PS1 games?",
+    dsSub: "Select an OPL/POPS-ready USB drive, format a new flash drive for PS2, or pick a local / SMB folder.",
     refresh: "↻ Refresh", backToGames: "Back to Games",
     dsSecUsb: "Connected USB Flash Drives & Disks", dsSecCustom: "Custom Folder (SMB / Network / Internal Drive)",
     showLocal: "Show internal drives", hideLocal: "Hide internal drives",
     dsSmbTitle: "Choose a local or SMB network folder",
-    dsSmbSub: "Ideal for SMB shares (e.g. <code>D:\\PS2SMB</code>) or local folders containing <code>DVD/</code> and <code>ART/</code>",
+    dsSmbSub: "Ideal for SMB shares (e.g. <code>D:\\PS2SMB</code>) or local folders with <code>DVD/</code>, <code>POPS/</code> and <code>ART/</code>",
     selectFolder: "Select Folder...",
-    dsFoot: "OPL / Ouroboros folder structure created automatically: DVD · CD · ART · CFG · VMC · THM · CHT · APPS · POPS",
+    dsFoot: "OPL / Ouroboros folder structure created automatically: DVD · CD · POPS (PS1) · ART · CFG · VMC · THM · CHT · APPS",
     detectingUsb: "Detecting connected USB drives...", noneConnected: "None connected",
     device1: "device", deviceN: "devices",
     noUsbTitle: "No USB flash drive or external disk detected",
@@ -540,14 +601,31 @@ const I18N = {
     matchTitleBtn: "🔍 Match Title", dlArtManual: "⬇ Download Art & Manual", downloading: "Downloading...",
     searchBtn: "Search", dlPdfBtn: "Download PDF", artsCount: "{n}/6 arts",
     autoConvPs2: "Auto-converted for PS2",
-    linkTitleHead: "Match PS2 Title", linkTitleDesc: "If a game wasn't matched automatically, start typing below and pick the official PS2 title from autocomplete to download all artwork and its PDF manual.",
-    linkTitlePh: "Type a PS2 game title...", linkTitleBtn: "⬇ Download Media",
-    linkTitleTip: "Tip: click any suggestion in the list to select the exact LaunchBox PS2 title.",
-    pickTitle: "Choose {slot}", pickPh: "Type another name (PS2 autocomplete)...",
-    dbReady: "Database ready: {g} PS2 games · {m} PDF manuals",
+    linkTitleHead: "Match {plat} Title", linkTitleDesc: "If a game wasn't matched automatically, start typing below and pick the official {plat} title from autocomplete to download all artwork and its PDF manual.",
+    linkTitlePh: "Type a {plat} game title...", linkTitleBtn: "⬇ Download Media",
+    linkTitleTip: "Tip: click any suggestion in the list to select the exact LaunchBox {plat} title.",
+    pickTitle: "Choose {slot}", pickPh: "Type another name ({plat} autocomplete)...",
+    dbReady: "Database ready: {g2} PS2 · {g1} PS1 · {m} PDF manuals",
     dbNotReady: "Database not indexed — open Tools → Update Database",
     slots: { BG: "Background (BG)", LGO: "Clear Logo", COV: "Front Cover", COV2: "Back Cover", LAB: "Spine (Label)", ICO: "Disc Art", SCR: "Screenshot 1 (SCR)", SCR2: "Screenshot 2 (SCR2)", MANUAL: "PDF Manual" },
-    noGamesH2: "No games found", noGamesP: "Place your <code>.iso</code> or <code>.zso</code> games inside <b>DVD/</b> or <b>CD/</b> in the selected folder.",
+    noGamesH2: "No games found", noGamesP: "Place PS2 games (<code>.iso</code>/<code>.zso</code>) in <b>DVD/</b> or <b>CD/</b> and PS1 games (<code>.VCD</code>) in <b>POPS/</b>.",
+    fltAll: "All", fltMiss: "Incomplete", fltNoPdf: "No PDF",
+    batchTitle: "Batch Download Media ({n} games)",
+    batchDesc: "Automatically downloads the selected LaunchBox artworks (PNG — PS2 DVD or 1:1 PS1 Jewel Case) and converts PDF manuals (VideoGameManual → GamesDatabase → Archive.org) for PS2.",
+    batchPlatLbl: "Platform:", batchPlatAll: "All (PS2 + PS1)", batchPlatPs2: "PS2 Only", batchPlatPs1: "PS1 Only (POPS)",
+    batchForce: "Re-download even if files already exist", batchStart: "Start Now",
+    toolsTitle: "Tools & Settings",
+    toolsQual: "PNG artwork quality saved in ART/",
+    toolsProfPs2: "PS2 Optimized (Fast on USB/SMB)", toolsProfHd: "HD 720p (Sharper on PCSX2)",
+    toolsOrgTitle: "Organize OPL / Ouroboros Folders", toolsOrgSub: "Creates DVD/, CD/, POPS/, ART/, CFG/, VMC/ and optionally prefixes ISOs & VCDs with Game ID",
+    toolsOnlyFolders: "Folders Only", toolsFoldersRename: "Folders + Rename",
+    toolsArtTitle: "Open ART/ Folder in Explorer", toolsArtSub: "Inspect your PS2 & PS1 PNG artwork and PDF manuals directly",
+    toolsOpenBtn: "📂 Open ART/",
+    toolsDbTitle: "Update LaunchBox + VideoGameManual Database (PS2 + PS1)", toolsDbSub: "Re-indexes LaunchBox PS2 & PS1 catalogs and VideoGameManual (/PS2 & /ps1) PDFs",
+    toolsUpdateBtn: "Update",
+    cfgTitle: "Title", cfgGenre: "Genre", cfgDev: "Developer", cfgYear: "Year", cfgPlayers: "Players", cfgDesc: "Description", cfgSave: "Save CFG",
+    dropHint: "Drop file here",
+    jewelTag: "1:1 Jewel Case",
   },
 };
 
@@ -674,8 +752,11 @@ function renderDrivesFromCache() {
       </div>`;
   } else {
     usbGrid.innerHTML = usbDrives.map(d => {
+      const countTxt = (d.ps1_count > 0)
+        ? `${d.ps2_count || 0} PS2 + ${d.ps1_count} PS1`
+        : `${d.game_count} ${t("games")}`;
       const oplTag = d.has_opl
-        ? `<span class="pill pill-opl">✓ OPL · ${d.game_count} ${t("games")}</span>`
+        ? `<span class="pill pill-opl">✓ OPL · ${countTxt}</span>`
         : `<span class="pill">${t("noOpl")}</span>`;
       const isNtfs = d.fs && !["EXFAT", "FAT32"].includes(d.fs.toUpperCase());
       const notice = isNtfs
@@ -830,7 +911,7 @@ async function runFormatUsb(letter) {
 function updateDbSummary() {
   const el = document.getElementById("dbSummary");
   el.textContent = DB_STATS.ready
-    ? t("dbReady", { g: DB_STATS.ps2_games, m: DB_STATS.manuals })
+    ? t("dbReady", { g2: DB_STATS.ps2_games || 0, g1: DB_STATS.ps1_games || 0, m: DB_STATS.manuals || 0 })
     : t("dbNotReady");
 }
 
@@ -868,19 +949,73 @@ async function loadGames(rescan) {
   renderList(); renderWorkspace();
 }
 
-function renderList() {
+let GAME_FILTER = "all";
+let PLATFORM_FILTER = "all";
+
+function setPlatformFilter(p) {
+  PLATFORM_FILTER = p;
+  ["platAll", "platPs2", "platPs1"].forEach(id => document.getElementById(id)?.classList.remove("active"));
+  const map = { all: "platAll", ps2: "platPs2", ps1: "platPs1" };
+  document.getElementById(map[p])?.classList.add("active");
+  const list = getFilteredGames();
+  if (list.length && !list.find(g => g.game_id === SELECTED_ID)) {
+    SELECTED_ID = list[0].game_id;
+  }
+  renderList();
+  renderWorkspace();
+}
+
+function setFilter(f) {
+  GAME_FILTER = f;
+  ["fltAll", "fltMiss", "fltNoPdf"].forEach(id => document.getElementById(id)?.classList.remove("active"));
+  const map = { all: "fltAll", missing: "fltMiss", nopdf: "fltNoPdf" };
+  document.getElementById(map[f])?.classList.add("active");
+  renderList();
+}
+
+function getPlatformScopedGames() {
+  if (PLATFORM_FILTER === "ps1") return GAMES.filter(g => (g.platform || "ps2") === "ps1");
+  if (PLATFORM_FILTER === "ps2") return GAMES.filter(g => (g.platform || "ps2") === "ps2");
+  return GAMES;
+}
+
+function getFilteredGames() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
-  const list = GAMES.filter(g => !q || g.title.toLowerCase().includes(q) || g.game_id.toLowerCase().includes(q));
+  return getPlatformScopedGames().filter(g => {
+    if (q && !g.title.toLowerCase().includes(q) && !g.game_id.toLowerCase().includes(q)) return false;
+    const cnt = SLOTS.filter(s => g.art && g.art[s.key]).length;
+    if (GAME_FILTER === "missing" && cnt === SLOTS.length) return false;
+    if (GAME_FILTER === "nopdf" && g.art && g.art.MANUAL) return false;
+    return true;
+  });
+}
+
+function renderList() {
+  const ps2Cnt = GAMES.filter(g => (g.platform || "ps2") === "ps2").length;
+  const ps1Cnt = GAMES.filter(g => (g.platform || "ps2") === "ps1").length;
+  const scoped = getPlatformScopedGames();
+  const missCnt = scoped.filter(g => SLOTS.filter(s => g.art && g.art[s.key]).length < SLOTS.length).length;
+  const noPdfCnt = scoped.filter(g => !(g.art && g.art.MANUAL)).length;
+  const setF = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setF("platAll", `${t("fltAll")} (${GAMES.length})`);
+  setF("platPs2", `PS2 (${ps2Cnt})`);
+  setF("platPs1", `PS1 (${ps1Cnt})`);
+  setF("fltAll", `${t("fltAll")} (${scoped.length})`);
+  setF("fltMiss", `${t("fltMiss")} (${missCnt})`);
+  setF("fltNoPdf", `${t("fltNoPdf")} (${noPdfCnt})`);
+
+  const list = getFilteredGames();
   document.getElementById("gameCountLbl").textContent = `${list.length} ${t("games")}`;
   document.getElementById("gameList").innerHTML = list.map(g => {
+    const plat = g.platform || "ps2";
     const cnt = SLOTS.filter(s => g.art && g.art[s.key]).length;
     const full = cnt === SLOTS.length ? "full" : "";
     const act = g.game_id === SELECTED_ID ? "active" : "";
     return `
-      <div class="game-row ${act}" onclick="selectGame('${g.game_id}')">
+      <div class="game-row ${act}" onclick="selectGame('${escAttr(g.game_id)}')">
         <div class="gr-left">
           <div class="gr-title">${esc(g.title)}</div>
-          <div class="gr-id">${esc(g.game_id)} · ${g.format}</div>
+          <div class="gr-id"><span class="plat-tag ${plat}">${plat.toUpperCase()}</span>${esc(g.game_id)} · ${g.format}</div>
         </div>
         <span class="gr-badge ${full}">${cnt}/${SLOTS.length}</span>
       </div>`;
@@ -900,6 +1035,8 @@ function renderWorkspace() {
     return;
   }
 
+  const plat = g.platform || "ps2";
+  const isPs1 = plat === "ps1";
   const bgUrl = g.art.BG ? `/api/local-art/${encodeURIComponent(g.art.BG.filename)}?t=${BUST}` : "";
   const lgoUrl = g.art.LGO ? `/api/local-art/${encodeURIComponent(g.art.LGO.filename)}?t=${BUST}` : "";
 
@@ -915,20 +1052,24 @@ function renderWorkspace() {
         body = `<img src="/api/local-art/${encodeURIComponent(it.filename)}?t=${BUST}" />`;
       }
     }
-    const clickAction = (s.isPdf && it) ? `viewPdf('${esc(it.filename)}')` : `openPicker('${g.game_id}','${s.key}')`;
+    const labelTxt = isPs1 && (s.key === "COV" || s.key === "COV2") ? `${slotLabel(s.key)} (1:1)` : slotLabel(s.key);
+    const gidAttr = escAttr(g.game_id);
+    const clickAction = (s.isPdf && it) ? `viewPdf('${escAttr(it.filename)}')` : `openPicker('${gidAttr}','${s.key}')`;
     return `
-      <div class="mcard">
-        <div class="mcard-top"><strong>${slotLabel(s.key)}</strong><span>${meta}</span></div>
+      <div class="mcard" ondragover="onCardDragOver(event,this)" ondragleave="this.classList.remove('dragover')" ondrop="onCardDrop(event,this,'${gidAttr}','${s.key}')">
+        <div class="mcard-top"><strong>${labelTxt}</strong><span>${meta}</span></div>
         <div class="mcard-box ${s.isBg ? 'bg' : ''}" onclick="${clickAction}">${body}</div>
         <div class="mcard-actions">
-          <button class="btn btn-sm" onclick="openPicker('${g.game_id}','${s.key}')">${it ? t("swap") : t("choose")}</button>
-          <button class="btn btn-sm" onclick="triggerLocalUpload('${g.game_id}','${s.key}')">${t("pcBtn")}</button>
-          ${(s.isPdf && it) ? `<button class="btn btn-sm" style="color:var(--teal)" onclick="viewPdf('${esc(it.filename)}')">${t("readBtn")}</button>` : ""}
-          ${it ? `<button class="btn btn-sm btn-danger" style="flex:0 0 auto" onclick="delArt('${g.game_id}','${s.key}')">✕</button>` : ""}
+          <button class="btn btn-sm" onclick="openPicker('${gidAttr}','${s.key}')">${it ? t("swap") : t("choose")}</button>
+          <button class="btn btn-sm" onclick="triggerLocalUpload('${gidAttr}','${s.key}')">${t("pcBtn")}</button>
+          ${(s.isPdf && it) ? `<button class="btn btn-sm" style="color:var(--teal)" onclick="viewPdf('${escAttr(it.filename)}')">${t("readBtn")}</button>` : ""}
+          ${it ? `<button class="btn btn-sm btn-danger" style="flex:0 0 auto" onclick="delArt('${gidAttr}','${s.key}')">✕</button>` : ""}
         </div>
       </div>`;
   }).join("");
 
+  const gidAttr = escAttr(g.game_id);
+  const platSub = isPs1 ? ` · ${t("jewelTag")}` : "";
   ws.innerHTML = `
     <div class="hero">
       ${bgUrl ? `<img class="hero-bg" src="${bgUrl}" />` : ""}
@@ -936,12 +1077,12 @@ function renderWorkspace() {
       ${lgoUrl ? `<img class="hero-logo" src="${lgoUrl}" />` : ""}
       <div class="hero-left">
         <h2>${esc(g.title)}</h2>
-        <p>${esc(g.game_id)} · ${g.size_mb} MB · ${g.media}/${esc(g.filename)}</p>
+        <p><span class="plat-tag ${plat}">${plat.toUpperCase()}</span>${esc(g.game_id)} · ${g.size_mb} MB · ${g.media}/${esc(g.filename)}${platSub}</p>
       </div>
       <div class="hero-right">
-        <button class="btn" onclick="openTitleMatchModal('${g.game_id}')">${t("matchTitleBtn")}</button>
-        <button class="btn" onclick="openCfgModal('${g.game_id}')">Info / CFG</button>
-        <button class="btn btn-primary" id="btnDlOne" onclick="downloadOne('${g.game_id}')">${t("dlArtManual")}</button>
+        <button class="btn" onclick="openTitleMatchModal('${gidAttr}')">${t("matchTitleBtn")}</button>
+        <button class="btn" onclick="openCfgModal('${gidAttr}')">Info / CFG</button>
+        <button class="btn btn-primary" id="btnDlOne" onclick="downloadOne('${gidAttr}')">${t("dlArtManual")}</button>
       </div>
     </div>
     <div class="media-grid">${cards}</div>
@@ -949,10 +1090,10 @@ function renderWorkspace() {
 }
 
 async function downloadOne(gid, customQuery = "") {
-  if (!DB_STATS.ready) { alert("Clique em Ferramentas → Atualizar Banco primeiro."); return; }
+  if (!DB_STATS.ready) { alert(t("dbNotReady")); return; }
   const btn = document.getElementById("btnDlOne");
-  if (btn) { btn.disabled = true; btn.textContent = "Baixando..."; }
-  document.getElementById("statusText").textContent = `Baixando mídias e convertendo manual PDF de ${gid}...`;
+  if (btn) { btn.disabled = true; btn.textContent = t("downloading"); }
+  document.getElementById("statusText").textContent = `${t("downloading")} ${gid}...`;
   try {
     const r = await api(`/api/game/${encodeURIComponent(gid)}/download`, {
       method: "POST", headers: {"Content-Type":"application/json"},
@@ -964,15 +1105,15 @@ async function downloadOne(gid, customQuery = "") {
       if (i >= 0) GAMES[i] = r.game;
     }
     const matchedLbl = r.result?.matched ? ` (${r.result.matched})` : "";
-    document.getElementById("statusText").textContent = `${gid}${matchedLbl}: ${r.result?.downloaded?.join(", ") || "concluído"}`;
+    document.getElementById("statusText").textContent = `${gid}${matchedLbl}: ${r.result?.downloaded?.join(", ") || "OK"}`;
     renderList(); renderWorkspace();
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "⬇ Baixar Artes e Manual"; }
+    if (btn) { btn.disabled = false; btn.textContent = t("dlArtManual"); }
   }
 }
 
 let AC_TIMER = null;
-function bindAutocomplete(inputId, menuId, onPick) {
+function bindAutocomplete(inputId, menuId, onPick, platform = "ps2") {
   const inp = document.getElementById(inputId);
   const menu = document.getElementById(menuId);
   if (!inp || !menu) return;
@@ -981,7 +1122,7 @@ function bindAutocomplete(inputId, menuId, onPick) {
     const val = inp.value.trim();
     if (val.length < 2) { menu.classList.remove("open"); menu.innerHTML = ""; return; }
     AC_TIMER = setTimeout(async () => {
-      const r = await api(`/api/search-games?q=${encodeURIComponent(val)}`);
+      const r = await api(`/api/search-games?q=${encodeURIComponent(val)}&platform=${encodeURIComponent(platform)}`);
       const items = r.results || [];
       if (!items.length) { menu.classList.remove("open"); menu.innerHTML = ""; return; }
       menu.innerHTML = items.map((it, idx) => {
@@ -1004,22 +1145,25 @@ function bindAutocomplete(inputId, menuId, onPick) {
 }
 
 function openTitleMatchModal(gid) {
-  if (!DB_STATS.ready) { alert("Atualize o banco em Ferramentas primeiro."); return; }
+  if (!DB_STATS.ready) { alert(t("dbNotReady")); return; }
   const g = GAMES.find(x => x.game_id === gid);
-  openModal(`${t("linkTitleHead")} — ${g ? g.title : gid}`, `
-    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">${t("linkTitleDesc")}</p>
+  const plat = (g && g.platform) || "ps2";
+  const platUp = plat.toUpperCase();
+  const gidAttr = escAttr(gid);
+  openModal(`${t("linkTitleHead", { plat: platUp })} — ${g ? g.title : gid}`, `
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">${t("linkTitleDesc", { plat: platUp })}</p>
     <div class="picker-search">
       <div class="ac-wrap">
-        <input id="matchQ" value="${escAttr(g ? g.title : '')}" placeholder="${escAttr(t("linkTitlePh"))}" autocomplete="off" />
+        <input id="matchQ" value="${escAttr(g ? g.title : '')}" placeholder="${escAttr(t("linkTitlePh", { plat: platUp }))}" autocomplete="off" />
         <div class="ac-menu" id="matchAc"></div>
       </div>
-      <button class="btn btn-primary" onclick="applyTitleMatch('${gid}')">${t("linkTitleBtn")}</button>
+      <button class="btn btn-primary" onclick="applyTitleMatch('${gidAttr}')">${t("linkTitleBtn")}</button>
     </div>
-    <div style="font-size:12px;color:var(--muted)">${t("linkTitleTip")}</div>
+    <div style="font-size:12px;color:var(--muted)">${t("linkTitleTip", { plat: platUp })}</div>
   `);
   bindAutocomplete("matchQ", "matchAc", (name) => {
     document.getElementById("matchQ").value = name;
-  });
+  }, plat);
   setTimeout(() => {
     const el = document.getElementById("matchQ");
     if (el) { el.focus(); el.select(); el.dispatchEvent(new Event("input")); }
@@ -1034,20 +1178,23 @@ function applyTitleMatch(gid) {
 }
 
 async function openPicker(gid, slot, customQ = null) {
-  if (!DB_STATS.ready) { alert("Atualize o banco em Ferramentas primeiro."); return; }
+  if (!DB_STATS.ready) { alert(t("dbNotReady")); return; }
   const g = GAMES.find(x => x.game_id === gid);
+  const plat = (g && g.platform) || "ps2";
+  const platUp = plat.toUpperCase();
+  const gidAttr = escAttr(gid);
   const q = customQ !== null ? customQ : (g ? g.title : gid);
-  openModal(`${t("pickTitle", { slot: slotLabel(slot) })} — ${g ? g.title : gid}`, `<p style="color:var(--muted)">...</p>`);
-  const r = await api(`/api/game/${encodeURIComponent(gid)}/candidates?q=${encodeURIComponent(q)}&slot=${encodeURIComponent(slot)}`);
+  openModal(`${t("pickTitle", { slot: slotLabel(slot) })} — ${g ? g.title : gid} [${platUp}]`, `<p style="color:var(--muted)">...</p>`);
+  const r = await api(`/api/game/${encodeURIComponent(gid)}/candidates?q=${encodeURIComponent(q)}&slot=${encodeURIComponent(slot)}&platform=${encodeURIComponent(plat)}`);
 
   const searchBar = `
     <div class="picker-search">
       <div class="ac-wrap">
-        <input id="pickQ" value="${escAttr(r.query)}" placeholder="${escAttr(t("pickPh"))}" autocomplete="off" onkeydown="if(event.key==='Enter')openPicker('${gid}','${slot}',this.value)" />
+        <input id="pickQ" value="${escAttr(r.query)}" placeholder="${escAttr(t("pickPh", { plat: platUp }))}" autocomplete="off" onkeydown="if(event.key==='Enter')openPicker('${gidAttr}','${slot}',this.value)" />
         <div class="ac-menu" id="pickAc"></div>
       </div>
-      <button class="btn btn-sm" onclick="openPicker('${gid}','${slot}',document.getElementById('pickQ').value)">${t("searchBtn")}</button>
-      <button class="btn btn-sm" style="color:var(--teal)" onclick="triggerLocalUpload('${gid}','${slot}',true)">${t("fromPcBtn")}</button>
+      <button class="btn btn-sm" onclick="openPicker('${gidAttr}','${slot}',document.getElementById('pickQ').value)">${t("searchBtn")}</button>
+      <button class="btn btn-sm" style="color:var(--teal)" onclick="triggerLocalUpload('${gidAttr}','${slot}',true)">${t("fromPcBtn")}</button>
     </div>`;
 
   if (slot === "MANUAL") {
@@ -1060,54 +1207,70 @@ async function openPicker(gid, slot, customQ = null) {
           else if (src === "GamesDatabase") srcStyle = "background:rgba(99,102,241,.2);color:#a5b4fc;border:1px solid rgba(99,102,241,.4)";
           const srcBadge = `<span style="font-size:10px;padding:2px 6px;border-radius:999px;font-weight:700;margin-right:6px;${srcStyle}">${esc(src)}</span>`;
           const altNote = m.matched_as ? ` · via "${esc(m.matched_as)}"` : "";
-          return `<div class="manual-row"><div><strong>${esc(m.title)}</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${srcBadge}${esc(m.region)}${altNote} · ${t("autoConvPs2")}</div></div><button class="btn btn-sm btn-primary" onclick="pickUrl('${gid}','MANUAL','${escAttr(m.url)}')">${t("dlPdfBtn")}</button></div>`;
+          return `<div class="manual-row"><div><strong>${esc(m.title)}</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${srcBadge}${esc(m.region)}${altNote} · ${t("autoConvPs2")}</div></div><button class="btn btn-sm btn-primary" onclick="pickUrl('${gidAttr}','MANUAL','${escAttr(m.url)}')">${t("dlPdfBtn")}</button></div>`;
         }).join("")
-      : `<p style="color:var(--muted)">Nenhum manual encontrado no VideoGameManual, GamesDatabase ou Archive.org para "${esc(r.query)}".</p>`;
+      : `<p style="color:var(--muted)">Nenhum manual encontrado no VideoGameManual, GamesDatabase ou Archive.org para "${esc(r.query)}" (${platUp}).</p>`;
     document.getElementById("modalBody").innerHTML = searchBar + rows;
   } else {
     const cands = r.launchbox?.candidates?.[slot] || [];
     const grid = cands.length
-      ? `<div class="cand-grid">` + cands.slice(0, 24).map(c => `<div class="cand" onclick="pickUrl('${gid}','${slot}','${escAttr(c.url)}')"><img loading="lazy" src="/api/proxy-thumb?url=${encodeURIComponent(c.url)}" /><small>${esc(c.region)}</small></div>`).join("") + `</div>`
-      : `<p style="color:var(--muted)">Nenhuma imagem encontrada para "${esc(r.query)}".</p>`;
+      ? `<div class="cand-grid">` + cands.slice(0, 24).map(c => `<div class="cand" onclick="pickUrl('${gidAttr}','${slot}','${escAttr(c.url)}')"><img loading="lazy" src="/api/proxy-thumb?url=${encodeURIComponent(c.url)}" /><small>${esc(c.region)}</small></div>`).join("") + `</div>`
+      : `<p style="color:var(--muted)">Nenhuma imagem encontrada para "${esc(r.query)}" (${platUp}).</p>`;
     document.getElementById("modalBody").innerHTML = searchBar + grid;
   }
-  bindAutocomplete("pickQ", "pickAc", (name) => openPicker(gid, slot, name));
+  bindAutocomplete("pickQ", "pickAc", (name) => openPicker(gid, slot, name), plat);
+}
+
+async function uploadLocalFile(gid, slot, file, fromModal = false) {
+  if (!file) return;
+  if (fromModal) {
+    document.getElementById("modalBody").innerHTML = `<p style="color:var(--teal)">${esc(file.name)}...</p>`;
+  }
+  document.getElementById("statusText").textContent = `${gid} (${slot}) ← ${file.name}...`;
+  try {
+    const resp = await fetch(`/api/game/${encodeURIComponent(gid)}/upload-art?slot=${encodeURIComponent(slot)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: file,
+    });
+    const r = await resp.json();
+    if (r.ok) {
+      BUST = Date.now();
+      const i = GAMES.findIndex(x => x.game_id === gid);
+      if (i >= 0 && r.game) GAMES[i] = r.game;
+      if (fromModal) closeModal();
+      renderList(); renderWorkspace();
+      document.getElementById("statusText").textContent = `${gid}: ${slot} OK!`;
+    } else {
+      const err = r.error || "Import failed.";
+      document.getElementById("statusText").textContent = "Error: " + err;
+      if (fromModal) document.getElementById("modalBody").innerHTML = `<p style="color:#ff828b">${esc(err)}</p>`;
+      else alert(err);
+    }
+  } catch (e) {
+    document.getElementById("statusText").textContent = "Upload error.";
+  }
+}
+
+function onCardDragOver(ev, el) {
+  ev.preventDefault();
+  el.classList.add("dragover");
+}
+
+function onCardDrop(ev, el, gid, slot) {
+  ev.preventDefault();
+  el.classList.remove("dragover");
+  const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if (file) uploadLocalFile(gid, slot, file, false);
 }
 
 function triggerLocalUpload(gid, slot, fromModal = false) {
   const inp = document.getElementById("manualFileIn");
   inp.value = "";
   inp.accept = slot === "MANUAL" ? ".pdf,application/pdf" : "image/png,image/jpeg,image/webp,image/bmp,.png,.jpg,.jpeg,.webp,.bmp";
-  inp.onchange = async () => {
+  inp.onchange = () => {
     const file = inp.files && inp.files[0];
-    if (!file) return;
-    if (fromModal) {
-      document.getElementById("modalBody").innerHTML = `<p style="color:var(--teal)">Importando e convertendo ${esc(file.name)} para o padrão Ouroboros PS2...</p>`;
-    }
-    document.getElementById("statusText").textContent = `Importando ${file.name} para ${gid} (${slot})...`;
-    try {
-      const resp = await fetch(`/api/game/${encodeURIComponent(gid)}/upload-art?slot=${encodeURIComponent(slot)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/octet-stream" },
-        body: file,
-      });
-      const r = await resp.json();
-      if (r.ok) {
-        BUST = Date.now();
-        const i = GAMES.findIndex(x => x.game_id === gid);
-        if (i >= 0 && r.game) GAMES[i] = r.game;
-        if (fromModal) closeModal();
-        renderList(); renderWorkspace();
-        document.getElementById("statusText").textContent = `${gid}: ${slot} importado do PC com sucesso!`;
-      } else {
-        const err = r.error || "Falha ao importar arquivo.";
-        document.getElementById("statusText").textContent = "Erro: " + err;
-        if (fromModal) document.getElementById("modalBody").innerHTML = `<p style="color:#ff828b">Erro: ${esc(err)}</p>`;
-        else alert("Erro: " + err);
-      }
-    } catch (e) {
-      document.getElementById("statusText").textContent = "Erro ao enviar arquivo local.";
-    }
+    if (file) uploadLocalFile(gid, slot, file, fromModal);
   };
   inp.click();
 }
@@ -1147,49 +1310,72 @@ function viewPdf(fn) {
 }
 
 async function startBatchQuick() {
-  if (!DB_STATS.ready) { alert("Atualize o banco em Ferramentas primeiro."); return; }
-  if (!GAMES.length) { alert("Nenhum jogo encontrado na pasta."); return; }
-  openModal(`Baixar Mídias de Todos (${GAMES.length} jogos)`, `
-    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Baixa automaticamente todas as artes faltantes do LaunchBox (com fallback para Screenshot Title/Gameplay no BG) e converte os manuais PDF do VideoGameManual — com fallback automático no Internet Archive (archive.org) — para PS2.</p>
+  if (!DB_STATS.ready) { alert(t("dbNotReady")); return; }
+  if (!GAMES.length) { alert(t("noGamesH2")); return; }
+  const ps2Cnt = GAMES.filter(g => (g.platform || "ps2") === "ps2").length;
+  const ps1Cnt = GAMES.filter(g => (g.platform || "ps2") === "ps1").length;
+  const checks = SLOTS.map(s => `<label class="slot-chk"><input type="checkbox" class="b-slot" value="${s.key}" checked /> ${esc(slotLabel(s.key))}</label>`).join("");
+  openModal(t("batchTitle", { n: GAMES.length }), `
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">${t("batchDesc")}</p>
+    <div class="cfg-f" style="margin-bottom:12px">
+      <label>${t("batchPlatLbl")}</label>
+      <select id="batchPlat">
+        <option value="all" ${PLATFORM_FILTER === 'all' ? 'selected' : ''}>${t("batchPlatAll")} (${GAMES.length})</option>
+        <option value="ps2" ${PLATFORM_FILTER === 'ps2' ? 'selected' : ''}>${t("batchPlatPs2")} (${ps2Cnt})</option>
+        <option value="ps1" ${PLATFORM_FILTER === 'ps1' ? 'selected' : ''}>${t("batchPlatPs1")} (${ps1Cnt})</option>
+      </select>
+    </div>
+    <div class="slot-checks">${checks}</div>
     <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:16px">
-      <input type="checkbox" id="chkForceAll" /> Re-baixar mesmo arquivos que já existem
+      <input type="checkbox" id="chkForceAll" /> ${t("batchForce")}
     </label>
     <div style="display:flex;justify-content:flex-end;gap:8px">
-      <button class="btn btn-primary" onclick="runBatch()">Iniciar agora</button>
+      <button class="btn btn-primary" onclick="runBatch()">${t("batchStart")}</button>
     </div>
   `);
 }
 
 async function runBatch() {
   const force = document.getElementById("chkForceAll").checked;
+  const platform = document.getElementById("batchPlat")?.value || "all";
+  const slots = Array.from(document.querySelectorAll(".b-slot:checked")).map(x => x.value);
+  if (!slots.length) return;
   closeModal();
   await api("/api/batch/download", {
     method: "POST", headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({ force })
+    body: JSON.stringify({ force, slots, platform })
   });
   pollTask();
 }
 
+async function openArtFolder() {
+  await api("/api/open-art-dir", { method: "POST" });
+}
+
 function openToolsModal() {
-  openModal("Ferramentas e Configurações", `
+  openModal(t("toolsTitle"), `
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="cfg-f">
-        <label>Qualidade das imagens salvas em ART/</label>
+        <label>${t("toolsQual")}</label>
         <select id="tProf" onchange="saveProf(this.value)">
-          <option value="ps2" ${SETTINGS.profile !== 'hd' ? 'selected' : ''}>PS2 Otimizado (Rápido no USB/SMB)</option>
-          <option value="hd" ${SETTINGS.profile === 'hd' ? 'selected' : ''}>HD 720p (Mais nítido no PCSX2)</option>
+          <option value="ps2" ${SETTINGS.profile !== 'hd' ? 'selected' : ''}>${t("toolsProfPs2")}</option>
+          <option value="hd" ${SETTINGS.profile === 'hd' ? 'selected' : ''}>${t("toolsProfHd")}</option>
         </select>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--card);border-radius:10px;border:1px solid var(--border)">
-        <div><strong>Organizar Pastas OPL / Ouroboros</strong><div style="font-size:12px;color:var(--muted)">Cria DVD/, CD/, ART/, CFG/, VMC/ e opcionalmente renomeia com Game ID</div></div>
+        <div><strong>${t("toolsOrgTitle")}</strong><div style="font-size:12px;color:var(--muted)">${t("toolsOrgSub")}</div></div>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-sm" onclick="doOrganize(false)">Só Pastas</button>
-          <button class="btn btn-sm btn-primary" onclick="doOrganize(true)">Pastas + Renomear</button>
+          <button class="btn btn-sm" onclick="doOrganize(false)">${t("toolsOnlyFolders")}</button>
+          <button class="btn btn-sm btn-primary" onclick="doOrganize(true)">${t("toolsFoldersRename")}</button>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--card);border-radius:10px;border:1px solid var(--border)">
-        <div><strong>Atualizar Banco LaunchBox + VideoGameManual</strong><div style="font-size:12px;color:var(--muted)">Re-indexa catálogo PS2 do LaunchBox e manuais de videogamemanual.com/PS2/</div></div>
-        <button class="btn btn-sm" style="color:var(--teal)" onclick="closeModal();updateDb()">Atualizar</button>
+        <div><strong>${t("toolsArtTitle")}</strong><div style="font-size:12px;color:var(--muted)">${t("toolsArtSub")}</div></div>
+        <button class="btn btn-sm" onclick="openArtFolder()">${t("toolsOpenBtn")}</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--card);border-radius:10px;border:1px solid var(--border)">
+        <div><strong>${t("toolsDbTitle")}</strong><div style="font-size:12px;color:var(--muted)">${t("toolsDbSub")}</div></div>
+        <button class="btn btn-sm" style="color:var(--teal)" onclick="closeModal();updateDb()">${t("toolsUpdateBtn")}</button>
       </div>
     </div>
   `);
@@ -1206,7 +1392,7 @@ async function doOrganize(ren) {
   if (r.ok) {
     GAMES = r.games || [];
     renderList(); renderWorkspace();
-    document.getElementById("statusText").textContent = `Organizado! Pastas criadas: ${r.result.created_folders.length} · Renomeados: ${r.result.renamed.length}`;
+    document.getElementById("statusText").textContent = `OK: ${r.result.created_folders.length} folders · ${r.result.renamed.length} renamed`;
   }
 }
 
@@ -1220,15 +1406,15 @@ async function openCfgModal(gid) {
   const c = r.cfg || {};
   openModal(`Info / CFG — ${gid}`, `
     <div class="cfg-grid">
-      <div class="cfg-f full"><label>Título</label><input id="cT" value="${escAttr(c.Title || '')}" /></div>
-      <div class="cfg-f"><label>Gênero</label><input id="cG" value="${escAttr(c.Genre || '')}" /></div>
-      <div class="cfg-f"><label>Desenvolvedora</label><input id="cD" value="${escAttr(c.Developer || '')}" /></div>
-      <div class="cfg-f"><label>Ano</label><input id="cR" value="${escAttr(c.Release || '')}" /></div>
-      <div class="cfg-f"><label>Jogadores</label><input id="cP" value="${escAttr(c.Players || '')}" /></div>
-      <div class="cfg-f full"><label>Descrição</label><textarea id="cDe" rows="3">${esc(c.Description || '')}</textarea></div>
+      <div class="cfg-f full"><label>${t("cfgTitle")}</label><input id="cT" value="${escAttr(c.Title || '')}" /></div>
+      <div class="cfg-f"><label>${t("cfgGenre")}</label><input id="cG" value="${escAttr(c.Genre || '')}" /></div>
+      <div class="cfg-f"><label>${t("cfgDev")}</label><input id="cD" value="${escAttr(c.Developer || '')}" /></div>
+      <div class="cfg-f"><label>${t("cfgYear")}</label><input id="cR" value="${escAttr(c.Release || '')}" /></div>
+      <div class="cfg-f"><label>${t("cfgPlayers")}</label><input id="cP" value="${escAttr(c.Players || '')}" /></div>
+      <div class="cfg-f full"><label>${t("cfgDesc")}</label><textarea id="cDe" rows="3">${esc(c.Description || '')}</textarea></div>
     </div>
     <div style="margin-top:14px;display:flex;justify-content:flex-end">
-      <button class="btn btn-primary" onclick="saveCfg('${gid}')">Salvar CFG</button>
+      <button class="btn btn-primary" onclick="saveCfg('${escAttr(gid)}')">${t("cfgSave")}</button>
     </div>
   `);
 }
@@ -1275,6 +1461,29 @@ function openModal(t, h) { document.getElementById("modalTitle").textContent = t
 function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function escAttr(s) { return esc(s).replace(/'/g, "&#39;"); }
+
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") {
+    closeModal();
+    return;
+  }
+  const tag = (ev.target && ev.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (document.getElementById("modalBg").classList.contains("open")) return;
+  if (document.getElementById("driveScreen").classList.contains("open")) return;
+  if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+    const list = getFilteredGames();
+    if (!list.length) return;
+    ev.preventDefault();
+    const cur = list.findIndex(g => g.game_id === SELECTED_ID);
+    const next = ev.key === "ArrowDown"
+      ? (cur < list.length - 1 ? cur + 1 : 0)
+      : (cur > 0 ? cur - 1 : list.length - 1);
+    selectGame(list[next].game_id);
+    const activeRow = document.querySelector(".game-row.active");
+    if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+  }
+});
 
 init();
 </script>

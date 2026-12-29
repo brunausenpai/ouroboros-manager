@@ -3,7 +3,7 @@ import os
 import re
 import urllib.parse
 import urllib.request
-from PIL import Image
+from PIL import Image, ImageOps
 
 HDR = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
@@ -32,6 +32,20 @@ PROFILES = {
     },
 }
 
+# Authentic 1:1 square PS1 CD Jewel Case proportions (matches Ouroboros Loader keepcase_box3d.c)
+PS1_JEWEL_OVERRIDES = {
+    "ps2": {
+        "COV":  ((256, 256), False, ".png"),
+        "COV2": ((256, 256), False, ".png"),
+        "LAB":  ((48,  256), False, ".png"),
+    },
+    "hd": {
+        "COV":  ((512, 512), False, ".png"),
+        "COV2": ((512, 512), False, ".png"),
+        "LAB":  ((96,  512), False, ".png"),
+    },
+}
+
 
 def http_get_bytes(url: str, timeout: int = 45) -> bytes:
     safe_url = urllib.parse.quote(url, safe=":/?=&%")
@@ -44,15 +58,19 @@ def http_get_bytes(url: str, timeout: int = 45) -> bytes:
 
 
 NON_PNG_ART_RE = re.compile(r"^(.+?)_(BG|LGO|COV|COV2|LAB|ICO|SCR|SCR2)\.(jpg|jpeg|webp|bmp)$", re.IGNORECASE)
+_ART_NORM_CACHE = {}
 
 
-def normalize_art_dir_to_png(art_dir: str) -> dict:
+def normalize_art_dir_to_png(art_dir: str, force: bool = False) -> dict:
     """Automatically detect non-PNG artworks in ART/ and convert them to PNG (removing conflicting JPGs)."""
     converted = 0
     removed_dups = 0
     if not art_dir or not os.path.isdir(art_dir):
         return {"converted": 0, "removed_dups": 0}
     try:
+        dir_mtime = os.stat(art_dir).st_mtime_ns
+        if not force and _ART_NORM_CACHE.get(art_dir) == dir_mtime:
+            return {"converted": 0, "removed_dups": 0}
         entries = list(os.listdir(art_dir))
     except Exception:
         return {"converted": 0, "removed_dups": 0}
@@ -75,6 +93,10 @@ def normalize_art_dir_to_png(art_dir: str) -> dict:
                 converted += 1
         except Exception:
             continue
+    try:
+        _ART_NORM_CACHE[art_dir] = os.stat(art_dir).st_mtime_ns
+    except Exception:
+        pass
     return {"converted": converted, "removed_dups": removed_dups}
 
 
@@ -91,13 +113,17 @@ def remove_existing_slot_files(art_dir: str, game_id: str, slot: str):
                 pass
 
 
-def save_art_image_bytes(raw: bytes, art_dir: str, game_id: str, slot: str, profile: str = "ps2") -> str:
+def save_art_image_bytes(raw: bytes, art_dir: str, game_id: str, slot: str, profile: str = "ps2", platform: str = "ps2") -> str:
     os.makedirs(art_dir, exist_ok=True)
-    spec_map = PROFILES.get(profile, PROFILES["ps2"])
+    prof_key = profile if profile in PROFILES else "ps2"
+    spec_map = PROFILES[prof_key]
     if slot not in spec_map:
         raise ValueError(f"Slot desconhecido: {slot}")
 
-    max_size, is_bg, fext = spec_map[slot]
+    if (platform or "").lower() == "ps1" and slot in PS1_JEWEL_OVERRIDES[prof_key]:
+        max_size, is_bg, fext = PS1_JEWEL_OVERRIDES[prof_key][slot]
+    else:
+        max_size, is_bg, fext = spec_map[slot]
     im = Image.open(io.BytesIO(raw))
 
     remove_existing_slot_files(art_dir, game_id, slot)
@@ -105,7 +131,8 @@ def save_art_image_bytes(raw: bytes, art_dir: str, game_id: str, slot: str, prof
 
     if is_bg:
         im = im.convert("RGB")
-        im = im.resize(max_size, Image.Resampling.LANCZOS)
+        # Center-crop cleanly to target aspect ratio so 16:9 / 4:3 images never stretch or distort
+        im = ImageOps.fit(im, max_size, method=Image.Resampling.LANCZOS)
         im.save(out_path, "PNG", optimize=True)
     else:
         im = im.convert("RGBA")
@@ -114,9 +141,9 @@ def save_art_image_bytes(raw: bytes, art_dir: str, game_id: str, slot: str, prof
     return out_path
 
 
-def download_art_image(url: str, art_dir: str, game_id: str, slot: str, profile: str = "ps2") -> str:
+def download_art_image(url: str, art_dir: str, game_id: str, slot: str, profile: str = "ps2", platform: str = "ps2") -> str:
     raw = http_get_bytes(url, timeout=35)
-    return save_art_image_bytes(raw, art_dir, game_id, slot, profile=profile)
+    return save_art_image_bytes(raw, art_dir, game_id, slot, profile=profile, platform=platform)
 
 
 def _extract_pdf_pages_as_rgb(pdf_bytes: bytes) -> list:
